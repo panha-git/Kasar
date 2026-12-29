@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F6F4EE"/>
+      <stop offset="100%" stop-color="#E7E3D9"/>
+    </linearGradient>
+    <linearGradient id="dialA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#17324D"/>
+      <stop offset="100%" stop-color="#0B192C"/>
+    </linearGradient>
+    <linearGradient id="steelA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAECEF"/>
+      <stop offset="50%" stop-color="#C5CCD4"/>
+      <stop offset="100%" stop-color="#9CA6B0"/>
+    </linearGradient>
+    <linearGradient id="brassA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F4D37B"/>
+      <stop offset="100%" stop-color="#C59128"/>
+    </linearGradient>
+    <filter id="shA" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#0E1D34" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bgA)"/>
+  <!-- Subtle pale stone tray -->
+  <rect x="86" y="84" width="628" height="432" rx="28" fill="#EFECE4" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2"/>
+  <!-- Minimalist 38mm field watch -->
+  <g filter="url(#shA)">
+    <rect x="242" y="106" width="80" height="388" rx="18" fill="#232B2E"/>
+    <circle cx="282" cy="300" r="102" fill="url(#steelA)"/>
+    <circle cx="282" cy="300" r="88" fill="url(#dialA)"/>
+    <!-- Crisp minimal hour ticks -->
+    <g stroke="#E2E8F0" stroke-width="3" stroke-linecap="round" opacity="0.85">
+      <line x1="282" y1="224" x2="282" y2="238"/>
+      <line x1="282" y1="362" x2="282" y2="376"/>
+      <line x1="206" y1="300" x2="220" y2="300"/>
+      <line x1="344" y1="300" x2="358" y2="300"/>
+    </g>
+    <!-- Hands -->
+    <line x1="282" y1="300" x2="282" y2="246" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+    <line x1="282" y1="300" x2="332" y2="318" stroke="#FFC533" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="282" cy="300" r="7" fill="#FFFFFF"/>
+  </g>
+  <!-- Slim leather card folio -->
+  <g filter="url(#shA)">
+    <rect x="448" y="210" width="210" height="140" rx="16" fill="#173831"/>
+    <path d="M448 258 H658" stroke="#255449" stroke-width="2"/>
+    <path d="M448 296 H658" stroke="#255449" stroke-width="2"/>
+    <path d="M524 258 C538 272 568 272 582 258" fill="#102722"/>
+  </g>
+  <!-- Sculpted brass signet ring -->
+  <g filter="url(#shA)">
+    <circle cx="536" cy="422" r="46" fill="none" stroke="url(#brassA)" stroke-width="20"/>
+    <ellipse cx="536" cy="376" rx="22" ry="11" fill="#F6DC93"/>
+  </g>
+</svg>

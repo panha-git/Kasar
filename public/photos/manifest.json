@@ -1,0 +1,182 @@
+{
+  "hero-product": {
+    "path": "/photos/hero-product.jpg",
+    "source": "https://images.unsplash.com/photo-1556228720-195a672e8a03",
+    "license": "Unsplash License",
+    "bytes": 78906
+  },
+  "cat-women": {
+    "path": "/photos/cat-women.jpg",
+    "source": "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446",
+    "license": "Unsplash License",
+    "bytes": 84414
+  },
+  "cat-men": {
+    "path": "/photos/cat-men.jpg",
+    "source": "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf",
+    "license": "Unsplash License",
+    "bytes": 149845
+  },
+  "cat-shoes": {
+    "path": "/photos/cat-shoes.jpg",
+    "source": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa",
+    "license": "Unsplash License",
+    "bytes": 89949
+  },
+  "cat-acc": {
+    "path": "/photos/cat-acc.jpg",
+    "source": "https://images.unsplash.com/photo-1523275335684-37898b6baf30",
+    "license": "Unsplash License",
+    "bytes": 30914
+  },
+  "cat-beauty": {
+    "path": "/photos/cat-beauty.jpg",
+    "source": "https://images.unsplash.com/photo-1620916566398-39f1143ab7be",
+    "license": "Unsplash License",
+    "bytes": 62276
+  },
+  "cat-home": {
+    "path": "/photos/cat-home.jpg",
+    "source": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd",
+    "license": "Unsplash License",
+    "bytes": 125101
+  },
+  "p_vanta": {
+    "path": "/photos/p_vanta.jpg",
+    "source": "https://images.unsplash.com/photo-1602143407151-7111542de6e8",
+    "license": "Unsplash License",
+    "bytes": 27265
+  },
+  "p_solis_dress": {
+    "path": "/photos/p_solis_dress.jpg",
+    "source": "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446",
+    "license": "Unsplash License",
+    "bytes": 84414
+  },
+  "p_solis_trench": {
+    "path": "/photos/p_solis_trench.jpg",
+    "source": "https://images.unsplash.com/photo-1544441893-675973e31985",
+    "license": "Unsplash License",
+    "bytes": 74950
+  },
+  "p_solis_knit": {
+    "path": "/photos/p_solis_knit.jpg",
+    "source": "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633",
+    "license": "Unsplash License",
+    "bytes": 71689
+  },
+  "p_solis_slip": {
+    "path": "/photos/p_solis_slip.jpg",
+    "source": "https://images.unsplash.com/photo-1539109136881-3be0616acf4b",
+    "license": "Unsplash License",
+    "bytes": 136181
+  },
+  "p_loom_overshirt": {
+    "path": "/photos/p_loom_overshirt.jpg",
+    "source": "https://images.unsplash.com/photo-1548883354-7622d03aca27",
+    "license": "Unsplash License",
+    "bytes": 63567
+  },
+  "p_loom_tee": {
+    "path": "/photos/p_loom_tee.jpg",
+    "source": "https://images.unsplash.com/photo-1521572267360-ee0c2909d518",
+    "license": "Unsplash License",
+    "bytes": 85633
+  },
+  "p_loom_parka": {
+    "path": "/photos/p_loom_parka.jpg",
+    "source": "https://images.unsplash.com/photo-1576995853123-5a10305d93c0",
+    "license": "Unsplash License",
+    "bytes": 115865
+  },
+  "p_loom_polo": {
+    "path": "/photos/p_loom_polo.jpg",
+    "source": "https://images.unsplash.com/photo-1596755094514-f87e34085b2c",
+    "license": "Unsplash License",
+    "bytes": 92716
+  },
+  "p_stride_runner": {
+    "path": "/photos/p_stride_runner.jpg",
+    "source": "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a",
+    "license": "Unsplash License",
+    "bytes": 69967
+  },
+  "p_stride_tote": {
+    "path": "/photos/p_stride_tote.jpg",
+    "source": "https://images.unsplash.com/photo-1584917865442-de89df76afd3",
+    "license": "Unsplash License",
+    "bytes": 89794
+  },
+  "p_stride_sling": {
+    "path": "/photos/p_stride_sling.jpg",
+    "source": "https://images.unsplash.com/photo-1544816155-12df9643f363",
+    "license": "Unsplash License",
+    "bytes": 62582
+  },
+  "p_aurum_watch": {
+    "path": "/photos/p_aurum_watch.jpg",
+    "source": "https://images.unsplash.com/photo-1524805444758-089113d48a6d",
+    "license": "Unsplash License",
+    "bytes": 68608
+  },
+  "p_aurum_ring": {
+    "path": "/photos/p_aurum_ring.jpg",
+    "source": "https://images.unsplash.com/photo-1605100804763-247f67b3557e",
+    "license": "Unsplash License",
+    "bytes": 74999
+  },
+  "p_aurum_card": {
+    "path": "/photos/p_aurum_card.jpg",
+    "source": "https://images.unsplash.com/photo-1627123424574-724758594e93",
+    "license": "Unsplash License",
+    "bytes": 56025
+  },
+  "p_aurum_key": {
+    "path": "/photos/p_aurum_key.jpg",
+    "source": "https://images.unsplash.com/photo-1572635196237-14b3f281503f",
+    "license": "Unsplash License",
+    "bytes": 41370
+  },
+  "p_bot_serum": {
+    "path": "/photos/p_bot_serum.jpg",
+    "source": "https://images.unsplash.com/photo-1620916566398-39f1143ab7be",
+    "license": "Unsplash License",
+    "bytes": 62276
+  },
+  "p_bot_cleanser": {
+    "path": "/photos/p_bot_cleanser.jpg",
+    "source": "https://images.unsplash.com/photo-1556228720-195a672e8a03",
+    "license": "Unsplash License",
+    "bytes": 48629
+  },
+  "p_bot_edp": {
+    "path": "/photos/p_bot_edp.jpg",
+    "source": "https://images.unsplash.com/photo-1523293182086-7651a899d37f",
+    "license": "Unsplash License",
+    "bytes": 49069
+  },
+  "p_vanta_mug": {
+    "path": "/photos/p_vanta_mug.jpg",
+    "source": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd",
+    "license": "Unsplash License",
+    "bytes": 125101
+  },
+  "p_vanta_lamp": {
+    "path": "/photos/p_vanta_lamp.jpg",
+    "source": "https://images.unsplash.com/photo-1507473885765-e6ed057f782c",
+    "license": "Unsplash License",
+    "bytes": 36556
+  },
+  "p_vanta_carafe": {
+    "path": "/photos/p_vanta_carafe.jpg",
+    "source": "https://images.unsplash.com/photo-1517256064527-09c73fc73e38",
+    "license": "Unsplash License",
+    "bytes": 74381
+  },
+  "p_vanta_throw": {
+    "path": "/photos/p_vanta_throw.jpg",
+    "source": "https://images.unsplash.com/photo-1584100936595-c0654b55a2e2",
+    "license": "Unsplash License",
+    "bytes": 28209
+  }
+}

@@ -1,0 +1,1104 @@
+"use client";
+
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import {
+  buildVariantSku,
+  CATEGORIES,
+  FREE_SHIPPING_THRESHOLD,
+  getVariantPrice,
+  getVariantStock,
+  INITIAL_ORDERS,
+  INITIAL_PRODUCTS,
+  INITIAL_REVIEWS,
+  PROMO_CODES,
+  STORES,
+} from "@/data/catalog";
+import type {
+  CartItem,
+  Category,
+  MainTab,
+  Order,
+  OrderItemSnapshot,
+  OrderStatus,
+  Product,
+  ProductReview,
+  ShippingAddress,
+  SortOption,
+  StoreInfo,
+  ThemeChoice,
+  ToastMessage,
+  ToastTone,
+  UserProfile,
+} from "@/types/store";
+
+const STORAGE_KEYS = {
+  products: "kesar_products_v3",
+  cart: "kesar_cart_v1",
+  wishlist: "kesar_wishlist_v1",
+  viewed: "kesar_viewed_v1",
+  orders: "kesar_orders_v1",
+  reviews: "kesar_reviews_v1",
+  user: "kesar_user_v2",
+  promo: "kesar_promo_v1",
+  theme: "kesar_theme",
+  roleChosen: "kesar_role_chosen_v1",
+};
+
+const DEFAULT_USER: UserProfile = {
+  name: "Guest",
+  email: "",
+  role: "guest",
+  avatarInitials: "G",
+  city: "Phnom Penh",
+};
+
+export interface CartSummary {
+  itemCount: number;
+  subtotal: number;
+  discount: number;
+  shippingCost: number;
+  tax: number;
+  total: number;
+  freeShippingRemaining: number;
+  promoLabel: string | null;
+}
+
+interface StoreContextValue {
+  categories: Category[];
+  stores: StoreInfo[];
+  products: Product[];
+  filteredProducts: Product[];
+  reviews: ProductReview[];
+  orders: Order[];
+
+  // Filters & navigation
+  activeTab: MainTab;
+  setActiveTab: (tab: MainTab) => void;
+  search: string;
+  setSearch: (q: string) => void;
+  selectedCategory: string | null;
+  setSelectedCategory: (catId: string | null) => void;
+  selectedStore: string | null;
+  setSelectedStore: (storeId: string | null) => void;
+  onlyFeatured: boolean;
+  setOnlyFeatured: (v: boolean) => void;
+  onlyInStock: boolean;
+  setOnlyInStock: (v: boolean) => void;
+  sortBy: SortOption;
+  setSortBy: (s: SortOption) => void;
+  resetFilters: () => void;
+  browseStore: (storeId: string) => void;
+
+  // Cart & Promo
+  cart: CartItem[];
+  promoCode: string | null;
+  cartSummary: CartSummary;
+  addToCart: (
+    productId: string,
+    sizeIndex?: number,
+    colorIndex?: number,
+    qty?: number,
+    silent?: boolean
+  ) => boolean;
+  updateCartQty: (key: string, nextQty: number) => void;
+  removeFromCart: (key: string) => void;
+  moveCartToWishlist: (key: string) => void;
+  clearCart: () => void;
+  applyPromoCode: (code: string) => { ok: boolean; message: string };
+  removePromoCode: () => void;
+  buyNow: (productId: string, sizeIndex: number, colorIndex: number, qty: number) => void;
+
+  // Likes & Recently Viewed
+  wishlist: string[];
+  viewedIds: string[];
+  toggleWishlist: (productId: string) => void;
+  isWishlisted: (productId: string) => boolean;
+  recordProductView: (productId: string) => void;
+  clearSavedLikesAndViews: () => void;
+
+  // Orders & Reviews
+  placeOrder: (
+    shipping: ShippingAddress,
+    paymentMethod: "card" | "kesar_pay" | "cod",
+    paymentSummary: string
+  ) => { ok: boolean; order?: Order; error?: string };
+  updateOrderStatus: (orderId: string, status: OrderStatus) => void;
+  cancelOrder: (orderId: string) => void;
+  reorderOrder: (orderId: string) => void;
+  addReview: (
+    productId: string,
+    rating: number,
+    title: string,
+    body: string
+  ) => void;
+
+  // Seller Studio actions
+  restockProduct: (productId: string, amount: number) => void;
+  addProduct: (
+    product: Omit<
+      Product,
+      | "id"
+      | "rating"
+      | "reviews"
+      | "variantStock"
+      | "deliveryFee"
+      | "freeDeliveryOver"
+      | "deliveryEstimate"
+      | "returnPolicy"
+      | "specs"
+    >
+  ) => Product;
+
+  // Drawers & Modals
+  selectedProductId: string | null;
+  openProduct: (productId: string) => void;
+  closeProduct: () => void;
+  cartOpen: boolean;
+  setCartOpen: (open: boolean) => void;
+  wishlistOpen: boolean;
+  setWishlistOpen: (open: boolean) => void;
+  checkoutOpen: boolean;
+  setCheckoutOpen: (open: boolean) => void;
+  welcomeOpen: boolean;
+  setWelcomeOpen: (open: boolean) => void;
+
+  // User & Theme
+  user: UserProfile;
+  setUserProfile: (profile: UserProfile) => void;
+  chooseRole: (role: "buyer" | "seller") => void;
+  theme: ThemeChoice;
+  resolvedTheme: "light" | "dark";
+  setThemeChoice: (choice: ThemeChoice) => void;
+  toggleTheme: () => void;
+
+  // Toasts
+  toasts: ToastMessage[];
+  pushToast: (message: string, tone?: ToastTone) => void;
+  dismissToast: (id: string) => void;
+}
+
+const StoreContext = createContext<StoreContextValue | null>(null);
+
+function safeRead<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeWrite(key: string, value: unknown) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function applyThemeToDom(choice: ThemeChoice) {
+  if (typeof document === "undefined") return;
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (choice === "dark") {
+    document.documentElement.setAttribute("data-theme", "dark");
+    if (meta) meta.setAttribute("content", "dark");
+  } else if (choice === "system") {
+    document.documentElement.setAttribute("data-theme", "system");
+    if (meta) meta.setAttribute("content", "light dark");
+  } else {
+    document.documentElement.setAttribute("data-theme", "light");
+    if (meta) meta.setAttribute("content", "light");
+  }
+}
+
+export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [hydrated, setHydrated] = useState(false);
+
+  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [wishlist, setWishlist] = useState<string[]>([]);
+  const [viewedIds, setViewedIds] = useState<string[]>([]);
+  const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
+  const [reviews, setReviews] = useState<ProductReview[]>(INITIAL_REVIEWS);
+  const [user, setUser] = useState<UserProfile>(DEFAULT_USER);
+  const [promoCode, setPromoCode] = useState<string | null>(null);
+
+  const [activeTab, setActiveTab] = useState<MainTab>("shop");
+  const [search, setSearch] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedStore, setSelectedStore] = useState<string | null>(null);
+  const [onlyFeatured, setOnlyFeatured] = useState(false);
+  const [onlyInStock, setOnlyInStock] = useState(false);
+  const [sortBy, setSortBy] = useState<SortOption>("featured");
+
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [wishlistOpen, setWishlistOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
+
+  const [theme, setTheme] = useState<ThemeChoice>("light");
+  const [systemDark, setSystemDark] = useState(false);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const onMqChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener("change", onMqChange);
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEYS.theme) {
+        const next: ThemeChoice =
+          e.newValue === "dark"
+            ? "dark"
+            : e.newValue === "system"
+              ? "system"
+              : "light";
+        setTheme(next);
+        applyThemeToDom(next);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      setProducts(safeRead<Product[]>(STORAGE_KEYS.products, INITIAL_PRODUCTS));
+      setCart(safeRead<CartItem[]>(STORAGE_KEYS.cart, []));
+      setWishlist(safeRead<string[]>(STORAGE_KEYS.wishlist, []));
+      setViewedIds(safeRead<string[]>(STORAGE_KEYS.viewed, []));
+      setOrders(safeRead<Order[]>(STORAGE_KEYS.orders, INITIAL_ORDERS));
+      setReviews(safeRead<ProductReview[]>(STORAGE_KEYS.reviews, INITIAL_REVIEWS));
+      setUser(safeRead<UserProfile>(STORAGE_KEYS.user, DEFAULT_USER));
+      setPromoCode(safeRead<string | null>(STORAGE_KEYS.promo, null));
+      setSystemDark(mq.matches);
+
+      try {
+        const savedTheme = window.localStorage.getItem(STORAGE_KEYS.theme);
+        if (savedTheme === "dark" || savedTheme === "system") {
+          setTheme(savedTheme);
+          applyThemeToDom(savedTheme);
+        } else {
+          setTheme("light");
+          applyThemeToDom("light");
+        }
+        const roleChosen = window.localStorage.getItem(STORAGE_KEYS.roleChosen);
+        if (!roleChosen) {
+          setWelcomeOpen(true);
+        }
+      } catch {
+        setWelcomeOpen(true);
+      }
+      setHydrated(true);
+    });
+
+    return () => {
+      cancelled = true;
+      mq.removeEventListener("change", onMqChange);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    safeWrite(STORAGE_KEYS.products, products);
+  }, [hydrated, products]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    safeWrite(STORAGE_KEYS.cart, cart);
+  }, [hydrated, cart]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    safeWrite(STORAGE_KEYS.wishlist, wishlist);
+  }, [hydrated, wishlist]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    safeWrite(STORAGE_KEYS.viewed, viewedIds);
+  }, [hydrated, viewedIds]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    safeWrite(STORAGE_KEYS.orders, orders);
+  }, [hydrated, orders]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    safeWrite(STORAGE_KEYS.reviews, reviews);
+  }, [hydrated, reviews]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    safeWrite(STORAGE_KEYS.user, user);
+  }, [hydrated, user]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    safeWrite(STORAGE_KEYS.promo, promoCode);
+  }, [hydrated, promoCode]);
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const pushToast = useCallback((message: string, tone: ToastTone = "ok") => {
+    const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    setToasts((prev) => [...prev.slice(-3), { id, message, tone }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3200);
+  }, []);
+
+  const resolvedTheme: "light" | "dark" =
+    theme === "system" ? (systemDark ? "dark" : "light") : theme;
+
+  const setThemeChoice = useCallback(
+    (choice: ThemeChoice) => {
+      setTheme(choice);
+      applyThemeToDom(choice);
+      try {
+        if (choice === "light") {
+          window.localStorage.removeItem(STORAGE_KEYS.theme);
+        } else {
+          window.localStorage.setItem(STORAGE_KEYS.theme, choice);
+        }
+      } catch {
+        // still applied to DOM
+      }
+      pushToast(
+        choice === "system"
+          ? "Theme synced with system preference"
+          : `Switched to ${choice} theme`,
+        "info"
+      );
+    },
+    [pushToast]
+  );
+
+  const toggleTheme = useCallback(() => {
+    const target: ThemeChoice = resolvedTheme === "dark" ? "light" : "dark";
+    setThemeChoice(target);
+  }, [resolvedTheme, setThemeChoice]);
+
+  const setUserProfile = useCallback(
+    (profile: UserProfile) => {
+      setUser(profile);
+      try {
+        window.localStorage.setItem(STORAGE_KEYS.roleChosen, profile.role);
+      } catch {
+        // ignore
+      }
+      if (profile.role === "seller") {
+        setActiveTab("seller");
+      }
+      pushToast(`Signed in as ${profile.name} (${profile.role})`, "ok");
+    },
+    [pushToast]
+  );
+
+  const chooseRole = useCallback(
+    (role: "buyer" | "seller") => {
+      try {
+        window.localStorage.setItem(STORAGE_KEYS.roleChosen, role);
+      } catch {
+        // ignore
+      }
+      setUser((prev) => {
+        if (role === "seller") {
+          return {
+            name: prev.role === "guest" ? "Cambodian Seller" : prev.name,
+            email: prev.email || "seller@kesar.kh",
+            role: "seller",
+            avatarInitials: prev.role === "guest" ? "CS" : prev.avatarInitials,
+            city: prev.city || "Phnom Penh",
+          };
+        }
+        return {
+          ...prev,
+          role: "buyer",
+          name: prev.role === "guest" ? "Buyer" : prev.name,
+          avatarInitials: prev.role === "guest" ? "B" : prev.avatarInitials,
+        };
+      });
+      setWelcomeOpen(false);
+      pushToast(
+        role === "seller"
+          ? "Switched to Seller Dashboard"
+          : "Welcome to Kesar — shopping as Buyer",
+        "ok"
+      );
+    },
+    [pushToast]
+  );
+
+  const handleSetWelcomeOpen = useCallback((open: boolean) => {
+    setWelcomeOpen(open);
+    if (!open) {
+      try {
+        if (!window.localStorage.getItem(STORAGE_KEYS.roleChosen)) {
+          window.localStorage.setItem(STORAGE_KEYS.roleChosen, "buyer");
+        }
+      } catch {
+        // ignore
+      }
+    }
+  }, []);
+
+  const resetFilters = useCallback(() => {
+    setSearch("");
+    setSelectedCategory(null);
+    setSelectedStore(null);
+    setOnlyFeatured(false);
+    setOnlyInStock(false);
+    setSortBy("featured");
+  }, []);
+
+  const browseStore = useCallback((storeId: string) => {
+    setSelectedStore(storeId);
+    setSelectedCategory(null);
+    setActiveTab("shop");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  const filteredProducts = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const storeMap = new Map(STORES.map((s) => [s.id, s]));
+    const catMap = new Map(CATEGORIES.map((c) => [c.id, c]));
+
+    const list = products.filter((p) => {
+      if (selectedCategory && p.category_id !== selectedCategory) return false;
+      if (selectedStore && p.store_id !== selectedStore) return false;
+      if (onlyFeatured && !p.featured) return false;
+      if (onlyInStock && p.stock <= 0) return false;
+      if (q) {
+        const storeName = storeMap.get(p.store_id)?.name ?? "";
+        const catName = catMap.get(p.category_id)?.name_en ?? "";
+        const haystack =
+          `${p.title} ${p.desc} ${p.sku} ${p.material} ${storeName} ${catName}`.toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const sorted = [...list];
+    switch (sortBy) {
+      case "price-asc":
+        sorted.sort((a, b) => a.base - b.base);
+        break;
+      case "price-desc":
+        sorted.sort((a, b) => b.base - a.base);
+        break;
+      case "rating":
+        sorted.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1) || b.reviews - a.reviews);
+        break;
+      case "reviews":
+        sorted.sort((a, b) => b.reviews - a.reviews);
+        break;
+      default:
+        sorted.sort((a, b) => Number(b.featured) - Number(a.featured) || b.reviews - a.reviews);
+        break;
+    }
+    return sorted;
+  }, [products, search, selectedCategory, selectedStore, onlyFeatured, onlyInStock, sortBy]);
+
+  const addToCart = useCallback(
+    (
+      productId: string,
+      sizeIndex = 0,
+      colorIndex = 0,
+      qty = 1,
+      silent = false
+    ): boolean => {
+      const product = products.find((p) => p.id === productId);
+      if (!product) return false;
+
+      const safeSizeIdx = Math.min(Math.max(0, sizeIndex), product.sizes.length - 1);
+      const safeColorIdx = Math.min(Math.max(0, colorIndex), product.colors.length - 1);
+      const variantAvailable = getVariantStock(product, safeSizeIdx, safeColorIdx);
+
+      if (variantAvailable <= 0) {
+        pushToast("Selected variant is currently out of stock", "warn");
+        return false;
+      }
+
+      const sizeLabel = product.sizes[safeSizeIdx]?.[0] ?? "STD";
+      const colorName = product.colors[safeColorIdx]?.[0] ?? "Default";
+      const key = `${productId}__${sizeLabel}__${colorName}`;
+
+      const currentVariantQtyInCart = cart
+        .filter((i) => i.key === key)
+        .reduce((acc, i) => acc + i.qty, 0);
+
+      if (currentVariantQtyInCart + qty > variantAvailable) {
+        pushToast(
+          `Only ${variantAvailable} available for ${sizeLabel} · ${colorName}`,
+          "warn"
+        );
+        return false;
+      }
+
+      setCart((prev) => {
+        const idx = prev.findIndex((item) => item.key === key);
+        if (idx >= 0) {
+          const updated = [...prev];
+          updated[idx] = { ...updated[idx], qty: updated[idx].qty + qty };
+          return updated;
+        }
+        return [
+          ...prev,
+          {
+            key,
+            productId,
+            sizeIndex: safeSizeIdx,
+            colorIndex: safeColorIdx,
+            qty,
+          },
+        ];
+      });
+
+      if (!silent) {
+        pushToast(`Added ${product.title} (${sizeLabel}, ${colorName}) to bag`, "ok");
+      }
+      return true;
+    },
+    [products, cart, pushToast]
+  );
+
+  const updateCartQty = useCallback(
+    (key: string, nextQty: number) => {
+      if (nextQty <= 0) {
+        setCart((prev) => prev.filter((item) => item.key !== key));
+        return;
+      }
+      const target = cart.find((item) => item.key === key);
+      if (!target) return;
+      const product = products.find((p) => p.id === target.productId);
+      if (!product) return;
+
+      const available = getVariantStock(product, target.sizeIndex, target.colorIndex);
+      if (nextQty > available) {
+        pushToast(`Maximum stock (${available}) reached for this variant`, "warn");
+        return;
+      }
+
+      setCart((prev) =>
+        prev.map((item) => (item.key === key ? { ...item, qty: nextQty } : item))
+      );
+    },
+    [cart, products, pushToast]
+  );
+
+  const removeFromCart = useCallback(
+    (key: string) => {
+      setCart((prev) => prev.filter((item) => item.key !== key));
+      pushToast("Removed item from bag", "info");
+    },
+    [pushToast]
+  );
+
+  const toggleWishlist = useCallback(
+    (productId: string) => {
+      const product = products.find((p) => p.id === productId);
+      setWishlist((prev) => {
+        const exists = prev.includes(productId);
+        if (exists) {
+          if (product) pushToast(`Removed ${product.title} from Liked`, "info");
+          return prev.filter((id) => id !== productId);
+        }
+        if (product) pushToast(`Saved ${product.title} to Liked`, "ok");
+        return [productId, ...prev];
+      });
+    },
+    [products, pushToast]
+  );
+
+  const isWishlisted = useCallback(
+    (productId: string) => wishlist.includes(productId),
+    [wishlist]
+  );
+
+  const recordProductView = useCallback((productId: string) => {
+    setViewedIds((prev) => {
+      const next = [productId, ...prev.filter((id) => id !== productId)].slice(0, 20);
+      return next;
+    });
+  }, []);
+
+  const clearSavedLikesAndViews = useCallback(() => {
+    setWishlist([]);
+    setViewedIds([]);
+    pushToast("Cleared saved liked items and viewing history", "info");
+  }, [pushToast]);
+
+  const moveCartToWishlist = useCallback(
+    (key: string) => {
+      const target = cart.find((item) => item.key === key);
+      if (!target) return;
+      setCart((prev) => prev.filter((item) => item.key !== key));
+      setWishlist((prev) =>
+        prev.includes(target.productId) ? prev : [target.productId, ...prev]
+      );
+      pushToast("Saved item to Liked", "info");
+    },
+    [cart, pushToast]
+  );
+
+  const clearCart = useCallback(() => {
+    setCart([]);
+    setPromoCode(null);
+  }, []);
+
+  const applyPromoCode = useCallback(
+    (rawCode: string) => {
+      const normalized = rawCode.trim().toUpperCase();
+      if (!normalized) {
+        return { ok: false, message: "Enter a promo code (try KESAR10 or FREESHIP)" };
+      }
+      const promo = PROMO_CODES[normalized];
+      if (!promo) {
+        pushToast(`Code "${normalized}" is not valid`, "err");
+        return {
+          ok: false,
+          message: "Invalid code. Try KESAR10, SAFFRON15, FREESHIP, or SAVE20.",
+        };
+      }
+      setPromoCode(normalized);
+      pushToast(`Applied ${normalized}: ${promo.label}`, "ok");
+      return { ok: true, message: promo.label };
+    },
+    [pushToast]
+  );
+
+  const removePromoCode = useCallback(() => {
+    setPromoCode(null);
+    pushToast("Promo code removed", "info");
+  }, [pushToast]);
+
+  const cartSummary = useMemo<CartSummary>(() => {
+    const productMap = new Map(products.map((p) => [p.id, p]));
+    let itemCount = 0;
+    let subtotal = 0;
+
+    for (const item of cart) {
+      const product = productMap.get(item.productId);
+      if (!product) continue;
+      itemCount += item.qty;
+      subtotal += getVariantPrice(product, item.sizeIndex) * item.qty;
+    }
+
+    const promo = promoCode ? PROMO_CODES[promoCode] : undefined;
+    let discount = 0;
+    if (promo && subtotal > 0) {
+      if (promo.type === "percent") {
+        discount = Math.round(subtotal * (promo.value / 100) * 100) / 100;
+      } else if (promo.type === "fixed") {
+        discount = subtotal >= 120 ? promo.value : 0;
+      }
+    }
+
+    const afterDiscount = Math.max(0, subtotal - discount);
+    const freeShipByThreshold = subtotal >= FREE_SHIPPING_THRESHOLD;
+    const freeShipByPromo = promo?.type === "freeship";
+    const shippingCost =
+      itemCount === 0 ? 0 : freeShipByThreshold || freeShipByPromo ? 0 : 6;
+    const tax = Math.round(afterDiscount * 0.08 * 100) / 100;
+    const total = Math.round((afterDiscount + shippingCost + tax) * 100) / 100;
+    const freeShippingRemaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+
+    return {
+      itemCount,
+      subtotal,
+      discount,
+      shippingCost,
+      tax,
+      total,
+      freeShippingRemaining,
+      promoLabel: promo?.label ?? null,
+    };
+  }, [cart, products, promoCode]);
+
+  const buyNow = useCallback(
+    (productId: string, sizeIndex: number, colorIndex: number, qty: number) => {
+      const ok = addToCart(productId, sizeIndex, colorIndex, qty, true);
+      if (ok) {
+        setSelectedProductId(null);
+        setCartOpen(false);
+        setCheckoutOpen(true);
+      }
+    },
+    [addToCart]
+  );
+
+  const placeOrder = useCallback(
+    (
+      shipping: ShippingAddress,
+      paymentMethod: "card" | "kesar_pay" | "cod",
+      paymentSummary: string
+    ) => {
+      if (cart.length === 0) {
+        return { ok: false, error: "Your bag is empty." };
+      }
+
+      const productMap = new Map(products.map((p) => [p.id, p]));
+      const snapshots: OrderItemSnapshot[] = [];
+      const variantDeductions = new Map<string, number>(); // `${productId}|${s}:${c}`
+
+      for (const item of cart) {
+        const product = productMap.get(item.productId);
+        if (!product) continue;
+        const avail = getVariantStock(product, item.sizeIndex, item.colorIndex);
+        if (item.qty > avail) {
+          return {
+            ok: false,
+            error: `Insufficient stock for ${product.title} (${avail} left).`,
+          };
+        }
+        const vKey = `${product.id}|${item.sizeIndex}:${item.colorIndex}`;
+        variantDeductions.set(vKey, (variantDeductions.get(vKey) ?? 0) + item.qty);
+
+        const sizeLabel = product.sizes[item.sizeIndex]?.[0] ?? "STD";
+        const color = product.colors[item.colorIndex] ?? product.colors[0];
+        snapshots.push({
+          productId: product.id,
+          title: product.title,
+          sku: buildVariantSku(product, item.sizeIndex, item.colorIndex),
+          sizeLabel,
+          colorName: color[0],
+          colorHex: color[1],
+          colorBg: color[2],
+          icon: product.icon,
+          isBottle: product.isBottle,
+          unitPrice: getVariantPrice(product, item.sizeIndex),
+          qty: item.qty,
+        });
+      }
+
+      const expressFee =
+        shipping.deliveryMethod === "express" && promoCode !== "FREESHIP" ? 14 : 0;
+      const finalShipping =
+        shipping.deliveryMethod === "express" ? expressFee : cartSummary.shippingCost;
+      const afterDiscount = Math.max(0, cartSummary.subtotal - cartSummary.discount);
+      const finalTax = Math.round(afterDiscount * 0.08 * 100) / 100;
+      const finalTotal =
+        Math.round((afterDiscount + finalShipping + finalTax) * 100) / 100;
+
+      const orderId = `KSR-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+      const newOrder: Order = {
+        id: orderId,
+        createdAt: new Date().toISOString(),
+        status: "confirmed",
+        items: snapshots,
+        subtotal: cartSummary.subtotal,
+        discount: cartSummary.discount,
+        promoCode,
+        shippingCost: finalShipping,
+        tax: finalTax,
+        total: finalTotal,
+        shipping,
+        paymentMethod,
+        paymentSummary,
+      };
+
+      setProducts((prev) =>
+        prev.map((p) => {
+          let changed = false;
+          const nextVariantStock = { ...p.variantStock };
+          for (const [vKey, used] of variantDeductions.entries()) {
+            const [pid, sc] = vKey.split("|");
+            if (pid === p.id) {
+              changed = true;
+              const cur = nextVariantStock[sc] ?? 0;
+              nextVariantStock[sc] = Math.max(0, cur - used);
+            }
+          }
+          if (!changed) return p;
+          const nextTotal = Object.values(nextVariantStock).reduce((s, n) => s + n, 0);
+          return { ...p, variantStock: nextVariantStock, stock: nextTotal };
+        })
+      );
+
+      setOrders((prev) => [newOrder, ...prev]);
+      setCart([]);
+      setPromoCode(null);
+      pushToast(`Order ${orderId} confirmed!`, "ok");
+      return { ok: true, order: newOrder };
+    },
+    [cart, products, cartSummary, promoCode, pushToast]
+  );
+
+  const updateOrderStatus = useCallback(
+    (orderId: string, status: OrderStatus) => {
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? { ...o, status } : o))
+      );
+      pushToast(`Order ${orderId} updated to ${status}`, "info");
+    },
+    [pushToast]
+  );
+
+  const cancelOrder = useCallback(
+    (orderId: string) => {
+      const target = orders.find((o) => o.id === orderId);
+      if (!target || target.status === "cancelled" || target.status === "delivered") {
+        return;
+      }
+      setProducts((prev) =>
+        prev.map((p) => {
+          const matching = target.items.filter((i) => i.productId === p.id);
+          if (matching.length === 0) return p;
+          const nextVariantStock = { ...p.variantStock };
+          for (const item of matching) {
+            const sIdx = Math.max(
+              0,
+              p.sizes.findIndex((s) => s[0] === item.sizeLabel)
+            );
+            const cIdx = Math.max(
+              0,
+              p.colors.findIndex((c) => c[0] === item.colorName)
+            );
+            const sc = `${sIdx}:${cIdx}`;
+            nextVariantStock[sc] = (nextVariantStock[sc] ?? 0) + item.qty;
+          }
+          const nextTotal = Object.values(nextVariantStock).reduce((s, n) => s + n, 0);
+          return { ...p, variantStock: nextVariantStock, stock: nextTotal };
+        })
+      );
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? { ...o, status: "cancelled" } : o))
+      );
+      pushToast(`Order ${orderId} cancelled & inventory restored`, "warn");
+    },
+    [orders, pushToast]
+  );
+
+  const reorderOrder = useCallback(
+    (orderId: string) => {
+      const target = orders.find((o) => o.id === orderId);
+      if (!target) return;
+      let addedCount = 0;
+      for (const item of target.items) {
+        const product = products.find((p) => p.id === item.productId);
+        if (!product) continue;
+        const sizeIdx = Math.max(
+          0,
+          product.sizes.findIndex((s) => s[0] === item.sizeLabel)
+        );
+        const colorIdx = Math.max(
+          0,
+          product.colors.findIndex((c) => c[0] === item.colorName)
+        );
+        if (addToCart(product.id, sizeIdx, colorIdx, 1, true)) {
+          addedCount += 1;
+        }
+      }
+      if (addedCount > 0) {
+        pushToast(`Added ${addedCount} item(s) from ${orderId} to your bag`, "ok");
+        setCartOpen(true);
+      } else {
+        pushToast("Items from that order are currently out of stock", "warn");
+      }
+    },
+    [orders, products, addToCart, pushToast]
+  );
+
+  const addReview = useCallback(
+    (productId: string, rating: number, title: string, body: string) => {
+      const newRev: ProductReview = {
+        id: `rev_${Date.now()}`,
+        productId,
+        author: user.name,
+        rating,
+        date: new Date().toISOString().slice(0, 10),
+        title: title.trim(),
+        body: body.trim(),
+        verified: user.role !== "guest",
+      };
+      setReviews((prev) => [newRev, ...prev]);
+      setProducts((prev) =>
+        prev.map((p) => {
+          if (p.id !== productId) return p;
+          const totalScore = (p.rating ?? 0) * p.reviews + rating;
+          const nextReviews = p.reviews + 1;
+          const nextRating = Math.round((totalScore / nextReviews) * 10) / 10;
+          return { ...p, reviews: nextReviews, rating: nextRating };
+        })
+      );
+      pushToast("Thanks! Your review has been published", "ok");
+    },
+    [user, pushToast]
+  );
+
+  const restockProduct = useCallback(
+    (productId: string, amount: number) => {
+      const prod = products.find((p) => p.id === productId);
+      setProducts((prev) =>
+        prev.map((p) => {
+          if (p.id !== productId) return p;
+          const nextVariantStock = { ...p.variantStock };
+          const keys = Object.keys(nextVariantStock);
+          if (keys.length > 0) {
+            const perKey = Math.max(1, Math.ceil(amount / keys.length));
+            for (const k of keys) {
+              nextVariantStock[k] = (nextVariantStock[k] ?? 0) + perKey;
+            }
+          }
+          const nextTotal = Object.values(nextVariantStock).reduce((s, n) => s + n, 0);
+          return { ...p, variantStock: nextVariantStock, stock: nextTotal };
+        })
+      );
+      if (prod) {
+        pushToast(`Restocked ${prod.title}`, "ok");
+      }
+    },
+    [products, pushToast]
+  );
+
+  const addProduct = useCallback(
+    (
+      input: Omit<
+        Product,
+        | "id"
+        | "rating"
+        | "reviews"
+        | "variantStock"
+        | "deliveryFee"
+        | "freeDeliveryOver"
+        | "deliveryEstimate"
+        | "returnPolicy"
+        | "specs"
+      >
+    ): Product => {
+      const variantStock: Record<string, number> = {};
+      for (let s = 0; s < input.sizes.length; s++) {
+        for (let c = 0; c < input.colors.length; c++) {
+          variantStock[`${s}:${c}`] = Math.max(1, input.stock);
+        }
+      }
+      const totalStock = Object.values(variantStock).reduce((sum, n) => sum + n, 0);
+      const created: Product = {
+        ...input,
+        id: `p_custom_${Date.now()}`,
+        photo: input.photo || "/photos/hero-product.jpg",
+        rating: null,
+        reviews: 0,
+        stock: totalStock,
+        variantStock,
+        deliveryFee: 6,
+        freeDeliveryOver: FREE_SHIPPING_THRESHOLD,
+        deliveryEstimate: "3–5 business days (tracked courier)",
+        returnPolicy: "30-day free returns on unused items in original packaging.",
+        specs: [
+          ["Material", input.material],
+          ["SKU prefix", input.sku],
+          [input.sizeLabel, input.sizes.map((s) => s[0]).join(", ")],
+          ["Available colours", input.colors.map((c) => c[0]).join(", ")],
+        ],
+      };
+      setProducts((prev) => [created, ...prev]);
+      pushToast(`Published "${created.title}" to the live catalog`, "ok");
+      return created;
+    },
+    [pushToast]
+  );
+
+  const openProduct = useCallback((productId: string) => {
+    setSelectedProductId(productId);
+  }, []);
+
+  const closeProduct = useCallback(() => {
+    setSelectedProductId(null);
+  }, []);
+
+  const value: StoreContextValue = {
+    categories: CATEGORIES,
+    stores: STORES,
+    products,
+    filteredProducts,
+    reviews,
+    orders,
+    activeTab,
+    setActiveTab,
+    search,
+    setSearch,
+    selectedCategory,
+    setSelectedCategory,
+    selectedStore,
+    setSelectedStore,
+    onlyFeatured,
+    setOnlyFeatured,
+    onlyInStock,
+    setOnlyInStock,
+    sortBy,
+    setSortBy,
+    resetFilters,
+    browseStore,
+    cart,
+    promoCode,
+    cartSummary,
+    addToCart,
+    updateCartQty,
+    removeFromCart,
+    moveCartToWishlist,
+    clearCart,
+    applyPromoCode,
+    removePromoCode,
+    buyNow,
+    wishlist,
+    viewedIds,
+    toggleWishlist,
+    isWishlisted,
+    recordProductView,
+    clearSavedLikesAndViews,
+    placeOrder,
+    updateOrderStatus,
+    cancelOrder,
+    reorderOrder,
+    addReview,
+    restockProduct,
+    addProduct,
+    selectedProductId,
+    openProduct,
+    closeProduct,
+    cartOpen,
+    setCartOpen,
+    wishlistOpen,
+    setWishlistOpen,
+    checkoutOpen,
+    setCheckoutOpen,
+    welcomeOpen,
+    setWelcomeOpen: handleSetWelcomeOpen,
+    user,
+    setUserProfile,
+    chooseRole,
+    theme,
+    resolvedTheme,
+    setThemeChoice,
+    toggleTheme,
+    toasts,
+    pushToast,
+    dismissToast,
+  };
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+export function useStore() {
+  const ctx = useContext(StoreContext);
+  if (!ctx) {
+    throw new Error("useStore must be used inside StoreProvider");
+  }
+  return ctx;
+}

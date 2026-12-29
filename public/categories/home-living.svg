@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bgH" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F5F4EF"/>
+      <stop offset="100%" stop-color="#E5E4DC"/>
+    </linearGradient>
+    <linearGradient id="tableH" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E6E1D7"/>
+      <stop offset="100%" stop-color="#D5CFC3"/>
+    </linearGradient>
+    <linearGradient id="bottleH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#195246"/>
+      <stop offset="45%" stop-color="#0F3D34"/>
+      <stop offset="100%" stop-color="#092721"/>
+    </linearGradient>
+    <linearGradient id="mugH" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#35403E"/>
+      <stop offset="100%" stop-color="#1D2524"/>
+    </linearGradient>
+    <filter id="shH" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#0E1D34" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bgH)"/>
+  <!-- Quiet window light beam -->
+  <polygon points="0,0 440,0 220,600 0,600" fill="#FFFFFF" opacity="0.4"/>
+  <!-- Natural stone table -->
+  <rect x="0" y="432" width="800" height="168" fill="url(#tableH)"/>
+  <line x1="0" y1="432" x2="800" y2="432" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="2"/>
+  <!-- Woven oatmeal cotton throw folded smoothly -->
+  <g filter="url(#shH)">
+    <rect x="446" y="382" width="246" height="76" rx="16" fill="#DED4C3"/>
+    <rect x="462" y="346" width="214" height="44" rx="12" fill="#ECE4D5"/>
+    <path d="M472 368 H666 M460 416 H676 M460 436 H676" stroke="#C5B8A1" stroke-width="1.5" stroke-dasharray="5 5"/>
+  </g>
+  <!-- Sleek matte insulated vessel -->
+  <g filter="url(#shH)">
+    <path d="M236 138 C236 106 312 106 312 138" fill="none" stroke="#1E2524" stroke-width="12" stroke-linecap="round"/>
+    <rect x="234" y="136" width="80" height="34" rx="8" fill="#1E2524"/>
+    <rect x="240" y="170" width="68" height="14" rx="4" fill="#CBD5E1"/>
+    <path d="M222 204 C222 188 238 184 274 184 C310 184 326 188 326 204 L330 436 C330 450 314 458 274 458 C234 458 218 450 218 436 Z" fill="url(#bottleH)"/>
+    <rect x="236" y="206" width="14" height="232" rx="7" fill="#FFFFFF" opacity="0.22"/>
+  </g>
+  <!-- Matte dark ceramic stoneware mug -->
+  <g filter="url(#shH)">
+    <path d="M482 326 H504 C528 326 528 408 504 408 H482" fill="none" stroke="#252E2C" stroke-width="16" stroke-linecap="round"/>
+    <path d="M366 300 H486 V412 C486 442 464 458 426 458 C388 458 366 442 366 412 Z" fill="url(#mugH)"/>
+    <rect x="366" y="300" width="120" height="16" rx="4" fill="#FFFFFF" opacity="0.1"/>
+  </g>
+</svg>
