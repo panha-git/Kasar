@@ -10,6 +10,7 @@ import {
 } from "@/data/catalog";
 import { ModalDialog } from "@/components/ModalDialog";
 import { UiIcon } from "@/components/Icons";
+import { ProductVariantGallery } from "@/components/ProductVariantGallery";
 
 export function CartDrawer() {
   const {
@@ -107,7 +108,7 @@ export function CartDrawer() {
               Your bag is empty
             </h2>
             <p style={{ margin: "0 0 18px", color: "var(--mute)", fontSize: "0.88rem" }}>
-              Explore 25 curated items across 6 categories to start building your order.
+              Explore curated items across 6 departments and Winter Essentials to start building your order.
             </p>
             <button
               type="button"
@@ -140,7 +141,7 @@ export function CartDrawer() {
                   }}
                 >
                   <Link
-                    href={`/product/${product.id}`}
+                    href={`/product/${product.id}?color=${item.colorIndex}`}
                     onClick={() => setCartOpen(false)}
                     style={{
                       width: 68,
@@ -151,13 +152,12 @@ export function CartDrawer() {
                       flexShrink: 0,
                       display: "block",
                     }}
-                    aria-label={`Inspect ${product.title}`}
+                    aria-label={`Inspect ${product.title} in ${color[0]}`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={product.photo}
-                      alt={product.title}
-                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                    <ProductVariantGallery
+                      product={product}
+                      colorIndex={item.colorIndex}
+                      compact
                     />
                   </Link>
 

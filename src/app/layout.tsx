@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Playfair_Display } from "next/font/google";
+import {
+  Figtree,
+  Geist,
+  Inter,
+  Libre_Caslon_Display,
+  Playfair_Display,
+} from "next/font/google";
 import { AppShell } from "@/components/AppShell";
 import "./globals.css";
 
@@ -15,10 +21,28 @@ const playfairDisplay = Playfair_Display({
   style: ["normal", "italic"],
 });
 
+const figtree = Figtree({
+  variable: "--font-figtree",
+  subsets: ["latin"],
+  weight: ["600", "700"],
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+});
+
+const libreCaslonDisplay = Libre_Caslon_Display({
+  variable: "--font-libre-caslon-display",
+  subsets: ["latin"],
+  weight: ["400"],
+});
+
 export const metadata: Metadata = {
   title: "Kesar — Curated Marketplace",
   description:
-    "Calm, curated everyday essentials across Women, Men, Shoes & Bags, Accessories, Beauty, and Home & Living.",
+    "Curated everyday essentials across Furniture, Travel, Tech, Sneakers, Hand Bag, and Books.",
 };
 
 export default function RootLayout({
@@ -31,7 +55,7 @@ export default function RootLayout({
       lang="en"
       data-theme="light"
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${playfairDisplay.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${playfairDisplay.variable} ${figtree.variable} ${inter.variable} ${libreCaslonDisplay.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

@@ -30,7 +30,7 @@ export function SellerStudioView() {
 
   // Create Product Form state
   const [title, setTitle] = useState("");
-  const [categoryId, setCategoryId] = useState(categories[5]?.id ?? "cat_home");
+  const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "cat_furniture");
   const [storeId, setStoreId] = useState(stores[0]?.id ?? "st_vanta");
   const [basePrice, setBasePrice] = useState("48");
   const [stock, setStock] = useState("15");
@@ -57,7 +57,7 @@ export function SellerStudioView() {
       store_id: storeId,
       category_id: categoryId,
       title: title.trim(),
-      photo: "/photos/p_vanta.jpg",
+      photo: "/photos/products/furn_armchair.jpg",
       icon,
       isBottle: icon === "i-bottle",
       featured: true,

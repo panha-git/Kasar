@@ -1,0 +1,391 @@
+.outer {
+  margin-top: calc(32px - clamp(48px, 6vw, 76px));
+  padding-bottom: clamp(44px, 5vw, 68px);
+}
+
+.banner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2570 / 1072;
+  overflow: hidden;
+  container-type: inline-size;
+  background: linear-gradient(115deg, #C9B5A3 0%, #CDBBA7 52%, #C7B3A1 100%);
+  user-select: none;
+}
+
+/* Very subtle paper grain texture */
+.paperTexture {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.065;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+/* Continuous looping track (3 tiled 100%-wide panels: -100%, 0%, +100%) */
+.loopTrack {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  will-change: transform;
+}
+
+.loopPanel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+}
+
+.panelPrev {
+  left: -100%;
+}
+
+.panelCurr {
+  left: 0%;
+}
+
+.panelNext {
+  left: 100%;
+}
+
+.productItem {
+  position: absolute;
+  display: block;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(-4px 8px 10px rgba(60, 40, 25, 0.25));
+}
+
+/* Exact product placements (left %, top %, width %) */
+.whitePuffer {
+  left: 5.2%;
+  top: 8.7%;
+  width: 19.4%;
+  z-index: 2;
+}
+
+.brownGloves {
+  left: 31.1%;
+  top: 11%;
+  width: 8.9%;
+  z-index: 2;
+}
+
+.leopardEarmuffs {
+  left: 28%;
+  top: 22.7%;
+  width: 5.8%;
+  z-index: 3;
+}
+
+.greyPuffer {
+  left: 29.5%;
+  top: 42.4%;
+  width: 14.3%;
+  z-index: 2;
+}
+
+.burgundyCoat {
+  left: 47%;
+  top: 9%;
+  width: 13.7%;
+  z-index: 1;
+}
+
+.patternedSweater {
+  left: 65.8%;
+  top: 5.3%;
+  width: 16.4%;
+  z-index: 2;
+}
+
+.blackBeanie {
+  left: 85.3%;
+  top: 3.7%;
+  width: 8.1%;
+  z-index: 2;
+}
+
+.camelCoat {
+  left: 84.5%;
+  top: 28.9%;
+  width: 15.5%;
+  z-index: 2;
+}
+
+.camelSliver {
+  left: 0%;
+  top: 54%;
+  width: 1.7%;
+  z-index: 2;
+}
+
+.brownTurtleneck {
+  left: 5.3%;
+  top: 58.6%;
+  width: 11.3%;
+  z-index: 2;
+}
+
+.beigeBeanie {
+  left: 21.6%;
+  top: 78.4%;
+  width: 9.2%;
+  z-index: 2;
+}
+
+.navyQuarterZip {
+  left: 63.3%;
+  top: 60.2%;
+  width: 11.7%;
+  z-index: 2;
+}
+
+/* Centered white hero copy starting at ~35% from top */
+.copyBlock {
+  position: absolute;
+  left: 50%;
+  top: 35%;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: max-content;
+  max-width: 72%;
+  text-align: center;
+  color: #FFFFFF;
+  pointer-events: none;
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  font-weight: 400;
+  font-size: 2.4cqw;
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+  color: #FFFFFF;
+  text-shadow: 0 2px 14px rgba(42, 24, 16, 0.34);
+}
+
+.offer {
+  margin: 0.22em 0 0;
+  font-family: var(--font-libre-caslon-display), "Libre Caslon Display", Georgia, serif;
+  font-weight: 400;
+  font-size: 2.5cqw;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: #FFFFFF;
+  text-shadow: 0 2px 14px rgba(42, 24, 16, 0.36);
+}
+
+/* White "Shop now" button at top 59.5%, width 8%, height 5.4%, radius 6px */
+.shopBtn {
+  position: absolute;
+  left: 50%;
+  top: 59.5%;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: 8%;
+  min-width: 84px;
+  height: 5.4%;
+  min-height: 28px;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #000000;
+  font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  font-size: 1.05cqw;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(45, 30, 18, 0.18);
+  transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.shopBtn:hover {
+  background: #F6F4F1;
+  transform: translateX(-50%) translateY(-1px);
+  box-shadow: 0 6px 14px rgba(45, 30, 18, 0.24);
+}
+
+.shopBtn:focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 3px;
+}
+
+/* Round off-white arrow buttons (2.2cqw) at left/right edges, 47% from top */
+.arrowBtn {
+  position: absolute;
+  top: 47%;
+  transform: translateY(-50%);
+  z-index: 7;
+  width: 2.2cqw;
+  height: 2.2cqw;
+  min-width: 26px;
+  min-height: 26px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(250, 248, 245, 0.94);
+  color: #1F1B18;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(45, 30, 18, 0.16);
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.arrowLeft {
+  left: 0.95%;
+}
+
+.arrowRight {
+  right: 0.95%;
+}
+
+.arrowBtn:hover {
+  background: #FFFFFF;
+  transform: translateY(-50%) scale(1.06);
+  box-shadow: 0 4px 12px rgba(45, 30, 18, 0.22);
+}
+
+.arrowBtn:focus-visible {
+  outline: 2px solid #1F1B18;
+  outline-offset: 2px;
+}
+
+.arrowIcon {
+  width: 44%;
+  height: 44%;
+}
+
+/* Smaller round play/pause button at bottom-left */
+.playBtn {
+  position: absolute;
+  left: 1.6%;
+  bottom: 2.8%;
+  z-index: 7;
+  width: 1.8cqw;
+  height: 1.8cqw;
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(250, 248, 245, 0.94);
+  color: #1F1B18;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(45, 30, 18, 0.16);
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.playBtn:hover {
+  background: #FFFFFF;
+  transform: scale(1.08);
+}
+
+.playBtn:focus-visible {
+  outline: 2px solid #1F1B18;
+  outline-offset: 2px;
+}
+
+.playIcon {
+  width: 44%;
+  height: 44%;
+}
+
+/* Below 700px: taller layout with fewer items so text stays super readable */
+@media (max-width: 700px) {
+  .banner {
+    aspect-ratio: 4 / 5;
+    min-height: 430px;
+    border-radius: 12px;
+  }
+
+  .brownGloves,
+  .leopardEarmuffs,
+  .blackBeanie,
+  .camelSliver,
+  .beigeBeanie,
+  .navyQuarterZip,
+  .camelCoat {
+    display: none;
+  }
+
+  .whitePuffer {
+    left: 2%;
+    top: 5%;
+    width: 42%;
+  }
+
+  .patternedSweater {
+    left: 56%;
+    top: 5%;
+    width: 40%;
+  }
+
+  .burgundyCoat {
+    left: 31%;
+    top: 14%;
+    width: 38%;
+  }
+
+  .brownTurtleneck {
+    left: 6%;
+    top: 66%;
+    width: 30%;
+  }
+
+  .greyPuffer {
+    left: 58%;
+    top: 62%;
+    width: 38%;
+  }
+
+  .copyBlock {
+    top: 38%;
+    width: 86%;
+    max-width: 86%;
+  }
+
+  .headline {
+    font-size: clamp(1.25rem, 6.2cqw, 1.85rem);
+    line-height: 1.12;
+  }
+
+  .offer {
+    font-size: clamp(1.45rem, 6.8cqw, 2.05rem);
+    margin-top: 8px;
+  }
+
+  .shopBtn {
+    top: 62%;
+    width: auto;
+    height: auto;
+    min-width: 118px;
+    min-height: 38px;
+    padding: 0 20px;
+    font-size: 0.9rem;
+  }
+
+  .arrowLeft {
+    left: 10px;
+  }
+
+  .arrowRight {
+    right: 10px;
+  }
+
+  .playBtn {
+    left: 12px;
+    bottom: 12px;
+  }
+}

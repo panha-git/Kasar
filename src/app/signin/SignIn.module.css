@@ -1,0 +1,495 @@
+.shell {
+  min-height: 100svh;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 31.2% 1fr;
+  background: #FFFFFF;
+  font-family: var(--font-inter), var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Left Panel — Exact #F5F5F7 cool off-white column */
+.leftPane {
+  background: #F5F5F7;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(40px, 6vh, 72px) clamp(28px, 3.6vw, 56px);
+  position: relative;
+}
+
+.leftInner {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  align-self: flex-start;
+  margin-bottom: 26px;
+}
+
+.leftHeading {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.05vw, 1.92rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  color: #1A1A1A;
+}
+
+.leftVisualWrap {
+  margin-top: clamp(48px, 8vh, 88px);
+  display: flex;
+  justify-content: center;
+}
+
+.leftVisualImg {
+  width: 82%;
+  max-width: 280px;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+/* Right Panel — Pure White centered form column */
+.rightPane {
+  background: #FFFFFF;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(48px, 6vh, 72px) 24px;
+}
+
+.backLink {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #5A6B66;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.backLink:hover {
+  color: #0F3D34;
+  background: #F4F6F5;
+}
+
+.formBox {
+  width: 100%;
+  max-width: 364px;
+}
+
+.formBoxWide {
+  width: 100%;
+  max-width: 410px;
+}
+
+.formSubtitle {
+  margin: -12px 0 18px;
+  font-size: 0.84rem;
+  color: #5A6B66;
+  line-height: 1.45;
+}
+
+.idUploadBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 5px;
+  border: 1px dashed #BFC5CE;
+  background: #FAFBFD;
+  font-size: 0.82rem;
+  color: #5A6B66;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.idUploadBox:hover {
+  border-color: #0F3D34;
+  background: #F4F7F5;
+}
+
+.idUploadFileName {
+  color: #0F3D34;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.idUploadAction {
+  flex-shrink: 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #0F3D34;
+}
+
+.hiddenInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fieldHint {
+  font-size: 0.72rem;
+  color: #6E737A;
+}
+
+.formTitle {
+  margin: 0 0 20px;
+  font-size: 1.32rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #1A1A1A;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.fieldLabel {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1A1A1A;
+}
+
+.textInput {
+  width: 100%;
+  height: 44px;
+  padding: 0 13px;
+  border-radius: 5px;
+  border: 1px solid #C9CDD4;
+  background: #FFFFFF;
+  color: #1A1A1A;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.textInput::placeholder {
+  color: #8C929B;
+}
+
+.textInput:focus {
+  border-color: #0F3D34;
+  box-shadow: 0 0 0 2px rgba(15, 61, 52, 0.14);
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.passwordWrap {
+  position: relative;
+}
+
+.passwordWrap .textInput {
+  padding-right: 58px;
+}
+
+.pwToggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #5A6B66;
+  cursor: pointer;
+}
+
+.emailPill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 5px;
+  background: #F5F6F8;
+  border: 1px solid #E2E5EB;
+  margin-bottom: 14px;
+  font-size: 0.84rem;
+  color: #1A1A1A;
+}
+
+.changeBtn {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0F3D34;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.errorBox {
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border-radius: 5px;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #B91C1C;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+/* Continue / Submit button: muted grey when empty, deep green when ready */
+.continueBtn {
+  width: 100%;
+  height: 44px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 5px;
+  background: #C4C7CE;
+  color: #FFFFFF;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 140ms ease;
+}
+
+.continueBtnReady {
+  background: #0F3D34;
+}
+
+.continueBtnReady:hover {
+  background: #155246;
+}
+
+.continueBtn:focus-visible {
+  outline: 2px solid #0F3D34;
+  outline-offset: 2px;
+}
+
+/* Divider with centered "or" */
+.orDivider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  font-size: 0.78rem;
+  color: #6E737A;
+}
+
+.orDivider::before,
+.orDivider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #E6E8EC;
+}
+
+/* Social login buttons matching exact screenshot stack */
+.socialStack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.socialBtn {
+  width: 100%;
+  height: 44px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+
+.socialBtn:focus-visible {
+  outline: 2px solid #0F3D34;
+  outline-offset: 2px;
+}
+
+.googleBtn {
+  background: #FFFFFF;
+  border: 1px solid #D5D8DE;
+  color: #202124;
+}
+
+.googleBtn:hover {
+  background: #F8F9FA;
+  border-color: #BCC1CA;
+}
+
+.facebookBtn {
+  background: #C4C7CE;
+  border: 1px solid #C4C7CE;
+  color: #FFFFFF;
+}
+
+.facebookBtn:hover {
+  background: #1877F2;
+  border-color: #1877F2;
+}
+
+.appleBtn {
+  background: #000000;
+  border: 1px solid #000000;
+  color: #FFFFFF;
+}
+
+.appleBtn:hover {
+  background: #1D1D1F;
+}
+
+/* Legal notice */
+.legalNote {
+  margin: 18px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: #6E737A;
+}
+
+.legalNote a {
+  color: #555A62;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Bottom prompt & subtle role switch */
+.bottomPrompt {
+  margin-top: 14px;
+  font-size: 0.88rem;
+  color: #1A1A1A;
+}
+
+.inlineLinkBtn {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: 600;
+  color: #0F3D34;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.inlineLinkBtn:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.roleSwitchRow {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: #5A6B66;
+}
+
+/* Signed-in state card */
+.signedInBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.avatarBadge {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: #0F3D34;
+  color: #FFC533;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.signedInMeta {
+  margin: -6px 0 6px;
+  font-size: 0.86rem;
+  color: #5A6B66;
+}
+
+.signedInActions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.outlineBtn {
+  width: 100%;
+  height: 44px;
+  border-radius: 5px;
+  border: 1px solid #D5D8DE;
+  background: #FFFFFF;
+  color: #1A1A1A;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.outlineBtn:hover {
+  background: #F5F6F8;
+}
+
+/* Responsive mobile/tablet layout */
+@media (max-width: 860px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .leftPane {
+    padding: 28px 24px 24px;
+  }
+
+  .leftInner {
+    max-width: 364px;
+  }
+
+  .brandLink {
+    margin-bottom: 14px;
+  }
+
+  .leftHeading {
+    font-size: 1.45rem;
+  }
+
+  .leftVisualWrap {
+    display: none;
+  }
+
+  .rightPane {
+    justify-content: flex-start;
+    padding: 32px 24px 48px;
+  }
+
+  .backLink {
+    top: -48px;
+    right: 16px;
+  }
+}

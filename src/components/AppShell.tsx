@@ -27,7 +27,7 @@ const FOOTER_LINKS = [
 
 function AppFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isAuthPage = pathname === "/signin";
+  const isAuthPage = pathname === "/signin" || pathname === "/sell";
 
   if (isAuthPage) {
     return (
@@ -79,7 +79,9 @@ function AppFrame({ children }: { children: React.ReactNode }) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <StoreProvider>
-      <AppFrame>{children}</AppFrame>
+      <Suspense fallback={<div style={{ minHeight: "100svh" }} />}>
+        <AppFrame>{children}</AppFrame>
+      </Suspense>
     </StoreProvider>
   );
 }

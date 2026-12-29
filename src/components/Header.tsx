@@ -21,6 +21,7 @@ export function Header() {
     cartSummary,
     wishlist,
     setCartOpen,
+    user,
   } = useStore();
   const pathname = usePathname();
   const router = useRouter();
@@ -180,8 +181,8 @@ export function Header() {
               {suggestions.categories.length === 0 &&
               suggestions.products.length === 0 ? (
                 <div className="search-suggest-empty">
-                  No matches for &ldquo;{search.trim()}&rdquo;. Try dress,
-                  sneakers, serum, or mug.
+                  No matches for &ldquo;{search.trim()}&rdquo;. Try armchair,
+                  suitcase, headphones, sneakers, handbag, or books.
                 </div>
               ) : (
                 <>
@@ -296,6 +297,40 @@ export function Header() {
               <span className="topbar-pill-count">{cartSummary.itemCount}</span>
             )}
           </button>
+
+          <span className="topbar-divider" aria-hidden="true" />
+
+          <Link
+            href="/signin"
+            className="topbar-nav-btn"
+            aria-current={pathname === "/signin" ? "page" : undefined}
+            aria-label={
+              user.role !== "guest"
+                ? `Account: ${user.name}`
+                : "Login as buyer"
+            }
+          >
+            <UiIcon name="user" size={16} />
+            <span>
+              {user.role !== "guest" ? user.name.split(" ")[0] : "Login"}
+            </span>
+          </Link>
+
+          <Link
+            href={user.role === "seller" ? "/seller" : "/sell"}
+            className="topbar-nav-btn topbar-sell-btn"
+            aria-current={
+              pathname === "/seller" || pathname === "/sell" ? "page" : undefined
+            }
+            aria-label={
+              user.role === "seller"
+                ? "Open Seller Studio"
+                : "Register to become a seller"
+            }
+          >
+            <UiIcon name="store" size={16} />
+            <span>Sell</span>
+          </Link>
         </nav>
       </div>
     </header>

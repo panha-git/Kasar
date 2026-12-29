@@ -1,33 +1,67 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useStore } from "@/context/StoreContext";
 import { ProductCard } from "@/components/ProductCard";
-import { SAMPLE_DATA_LABEL } from "@/data/catalog";
+import { WinterLayersBanner } from "@/components/WinterLayersBanner";
+import { NEW_ARRIVAL_IDS, SAMPLE_DATA_LABEL } from "@/data/catalog";
 import { getSearchSuggestions } from "@/lib/search";
 
-const NEW_ARRIVAL_IDS = [
-  "p_solis_dress",
-  "p_loom_overshirt",
-  "p_stride_runner",
-  "p_bot_serum",
-  "p_vanta_lamp",
-  "p_aurum_watch",
-  "p_stride_tote",
-  "p_vanta_mug",
-];
+const SHOP_BY_CATEGORY_CARDS = [
+  {
+    id: "cat_furniture",
+    title: "Furniture",
+    file: "furniture.jpg",
+    href: "/category/cat_furniture",
+    fallbackColor: "#E8B89A",
+  },
+  {
+    id: "cat_travel",
+    title: "Travel",
+    file: "travel.jpg",
+    href: "/category/cat_travel",
+    fallbackColor: "#6E7A56",
+  },
+  {
+    id: "cat_tech",
+    title: "Tech",
+    file: "tech.jpg",
+    href: "/category/cat_tech",
+    fallbackColor: "#B8A7D9",
+  },
+  {
+    id: "cat_sneakers",
+    title: "Sneakers",
+    file: "sneakers.jpg",
+    href: "/category/cat_sneakers",
+    fallbackColor: "#3D8B8B",
+  },
+  {
+    id: "cat_handbag",
+    title: "Hand Bag",
+    file: "handbag.jpg",
+    href: "/category/cat_handbag",
+    fallbackColor: "#C9B199",
+  },
+  {
+    id: "cat_books",
+    title: "Books",
+    file: "books.jpg",
+    href: "/category/cat_books",
+    fallbackColor: "#1E5B63",
+  },
+] as const;
 
-const CATEGORY_SOFT_BG: Record<string, string> = {
-  cat_women: "#EFE6DC",
-  cat_men: "#DFEAE4",
-  cat_shoes: "#EDE8DF",
-  cat_acc: "#E4EBE7",
-  cat_beauty: "#F1EAE2",
-  cat_home: "#E1ECE6",
-};
-
-export function KesarApp() {
+export function KesarApp({
+  availableCategoryImages = [],
+}: {
+  availableCategoryImages?: string[];
+}) {
+  const availableImageSet = useMemo(
+    () => new Set(availableCategoryImages),
+    [availableCategoryImages]
+  );
   const { categories, products, search, setSearch } = useStore();
   const query = search.trim().toLowerCase();
 
@@ -47,6 +81,24 @@ export function KesarApp() {
       (p): p is NonNullable<typeof p> => Boolean(p)
     );
   }, [products]);
+
+  const railRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+
+  const syncRailArrows = useCallback(() => {
+    const el = railRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  const scrollRail = useCallback((direction: -1 | 1) => {
+    const el = railRef.current;
+    if (!el) return;
+    const step = Math.max(260, Math.round(el.clientWidth * 0.78));
+    el.scrollBy({ left: direction * step, behavior: "smooth" });
+  }, []);
 
   if (searchResults) {
     const { matchingCategories, matchingProducts } = searchResults;
@@ -93,7 +145,8 @@ export function KesarApp() {
             <h2>No products found</h2>
             <p>
               We couldn&apos;t find anything matching &ldquo;{search.trim()}&rdquo;.
-              Try searching for dress, sneakers, serum, mug, or a category name.
+              Try searching for armchair, suitcase, headphones, sneakers,
+              handbag, or books.
             </p>
             <button
               type="button"
@@ -168,43 +221,65 @@ export function KesarApp() {
         </div>
       </section>
 
-      {/* 1. Shop by category: 6 tall rounded cards in 1 row (2 per row on phones) */}
+      {/* 1. Shop by Category: 6 equal editorial cards aligned to the main site grid */}
       <section
         id="categories"
-        className="wrap home-white-section"
+        className="sbc-section"
         aria-labelledby="shop-category-heading"
       >
-        <div className="home-white-head">
-          <h2 id="shop-category-heading" className="home-white-title">
-            Shop by category
-          </h2>
-        </div>
+        <div className="wrap sbc-inner">
+          <div className="sbc-head">
+            <div>
+              <h2 id="shop-category-heading" className="sbc-heading">
+                Shop by Category
+              </h2>
+              <p className="sbc-sub">
+                Curated departments across home, travel, tech, and everyday style
+              </p>
+            </div>
+          </div>
 
-        <div className="tall-cat-grid">
-          {categories.map((cat) => (
-            <Link
-              key={cat.id}
-              href={`/category/${cat.id}`}
-              className="tall-cat-card"
-              style={{
-                backgroundColor: CATEGORY_SOFT_BG[cat.id] ?? "#E9EFEA",
-              }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={cat.image}
-                alt={cat.name_en}
-                className="tall-cat-img"
-                loading="lazy"
-              />
-              <div className="tall-cat-scrim" aria-hidden="true" />
-              <span className="tall-cat-title">{cat.name_en}</span>
-            </Link>
-          ))}
+          <div className="sbc-grid">
+            {SHOP_BY_CATEGORY_CARDS.map((card) => {
+              const hasImage = availableImageSet.has(card.file);
+              const itemCount = products.filter(
+                (p) => p.category_id === card.id
+              ).length;
+              return (
+                <Link
+                  key={card.id}
+                  href={card.href}
+                  className="sbc-card"
+                  style={{ backgroundColor: card.fallbackColor }}
+                >
+                  {hasImage ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={`/images/${card.file}`}
+                      alt={card.title}
+                      className="sbc-card-img"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span
+                      className="sbc-card-placeholder"
+                      style={{ backgroundColor: card.fallbackColor }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="sbc-card-scrim" aria-hidden="true" />
+                  <span className="sbc-card-title">{card.title}</span>
+                  <span className="sbc-card-cta" aria-hidden="true">
+                    {itemCount} items
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* 2. New arrivals: 8 product cards with photo, name and price */}
+      {/* 2. New arrivals: smooth single-row horizontal scroll rail */}
       <section
         id="new-arrivals"
         className="wrap home-white-section home-white-section-last"
@@ -219,17 +294,72 @@ export function KesarApp() {
               Sample products and prices — no invented ratings
             </p>
           </div>
-          <span className="sample-pill-highlight" title={SAMPLE_DATA_LABEL}>
-            Sample catalog
-          </span>
+          <div className="rail-head-right">
+            <span className="sample-pill-highlight" title={SAMPLE_DATA_LABEL}>
+              Sample catalog
+            </span>
+            <div className="rail-nav-controls" aria-label="Scroll new arrivals">
+              <button
+                type="button"
+                className="rail-nav-btn"
+                onClick={() => scrollRail(-1)}
+                disabled={!canScrollLeft}
+                aria-label="Scroll new arrivals left"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="rail-nav-btn"
+                onClick={() => scrollRail(1)}
+                disabled={!canScrollRight}
+                aria-label="Scroll new arrivals right"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div className="home-product-grid">
+        <div
+          ref={railRef}
+          className="new-arrivals-rail"
+          onScroll={syncRailArrows}
+          tabIndex={0}
+          aria-label="New arrivals product carousel"
+        >
           {newArrivals.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
       </section>
+
+      {/* 3. Winter layers promotional banner directly below New arrivals */}
+      <WinterLayersBanner />
     </main>
   );
 }

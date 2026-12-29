@@ -1,45 +1,86 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useStore } from "@/context/StoreContext";
 import { UiIcon } from "@/components/Icons";
 import { KesarLogo } from "@/components/KesarLogo";
-
-const CAMBODIA_CITIES = [
-  "Phnom Penh",
-  "Siem Reap",
-  "Battambang",
-  "Kampot",
-  "Sihanoukville",
-  "Kep",
-];
+import styles from "./SignIn.module.css";
 
 type AuthMode = "signin" | "signup";
-type AccountRole = "buyer" | "seller";
 
-function SignInContent() {
-  const { user, setUserProfile, chooseRole } = useStore();
+function GoogleGlyph() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.98-3.09Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96Z"
+      />
+    </svg>
+  );
+}
+
+function FacebookGlyph() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10.5" fill="currentColor" />
+      <path
+        fill="#C4C7CE"
+        d="M13.4 19.5v-6.6h2.2l.33-2.6h-2.53V8.65c0-.75.21-1.26 1.29-1.26h1.37V5.06c-.24-.03-1.05-.1-2-.1-1.98 0-3.33 1.21-3.33 3.43v1.91H8.5v2.6h2.23v6.6h2.67Z"
+      />
+    </svg>
+  );
+}
+
+function AppleGlyph() {
+  return (
+    <svg width="16" height="18" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true">
+      <path d="M13.74 10.62c-.02-2.06 1.68-3.05 1.76-3.1-.96-1.4-2.45-1.59-2.98-1.61-1.26-.13-2.48.75-3.12.75-.64 0-1.64-.73-2.7-.71-1.39.02-2.67.81-3.38 2.06-1.45 2.51-.37 6.23 1.04 8.27.69 1 1.51 2.12 2.59 2.08 1.04-.04 1.44-.67 2.7-.67 1.25 0 1.61.67 2.7.65 1.12-.02 1.83-1.01 2.51-2.01.79-1.15 1.12-2.27 1.14-2.33-.03-.01-2.24-.86-2.26-3.38ZM11.68 4.42c.57-.7.96-1.66.85-2.62-.82.03-1.82.55-2.41 1.24-.52.61-.99 1.59-.86 2.53.92.07 1.85-.46 2.42-1.15Z" />
+    </svg>
+  );
+}
+
+/**
+ * Dedicated Buyer Login / Sign up page (/signin).
+ * Matches the clean two-column reference layout for shopping & buying products on Kesar.
+ */
+export default function BuyerLoginPage() {
+  const { user, setUserProfile } = useStore();
   const router = useRouter();
-  const searchParams = useSearchParams();
 
-  const initialRole: AccountRole =
-    searchParams.get("role") === "seller" ? "seller" : "buyer";
-  const initialMode: AuthMode =
-    searchParams.get("mode") === "signup" ? "signup" : "signin";
-
-  const [mode, setMode] = useState<AuthMode>(initialMode);
-  const [role, setRole] = useState<AccountRole>(initialRole);
-  const [name, setName] = useState("");
-  const [storeName, setStoreName] = useState("");
-  const [city, setCity] = useState("Phnom Penh");
+  const [mode, setMode] = useState<AuthMode>("signin");
+  const [step, setStep] = useState<"email" | "details">("email");
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const isSignedIn = user.role !== "guest";
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+
+  const handleContinueEmail = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!emailValid) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    setStep("details");
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,29 +90,17 @@ function SignInContent() {
       setError("Please enter your full name.");
       return;
     }
-    if (mode === "signup" && role === "seller" && !storeName.trim()) {
-      setError("Please enter your store or brand name.");
-      return;
-    }
-    if (!email.trim() || !email.includes("@")) {
-      setError("Please enter a valid email address.");
-      return;
-    }
     if (password.length < 6) {
       setError("Password must be at least 6 characters.");
       return;
     }
 
-    const displayName =
+    const rawDisplay =
       mode === "signup"
-        ? role === "seller"
-          ? storeName.trim()
-          : name.trim()
-        : role === "seller"
-          ? email.split("@")[0].replace(/[._-]/g, " ") || "Kesar Seller"
-          : email.split("@")[0].replace(/[._-]/g, " ") || "Kesar Shopper";
+        ? name.trim()
+        : email.split("@")[0].replace(/[._-]/g, " ") || "Kesar Buyer";
 
-    const formattedName = displayName
+    const formattedName = rawDisplay
       .split(/\s+/)
       .filter(Boolean)
       .map((w) => w[0].toUpperCase() + w.slice(1))
@@ -87,12 +116,23 @@ function SignInContent() {
     setUserProfile({
       name: formattedName,
       email: email.trim(),
-      role,
-      avatarInitials: initials || (role === "seller" ? "KS" : "KB"),
-      city: mode === "signup" ? city : user.city || "Phnom Penh",
+      role: "buyer",
+      avatarInitials: initials || "KB",
+      city: user.city || "Phnom Penh",
     });
 
-    router.push(role === "seller" ? "/seller" : "/");
+    router.push("/");
+  };
+
+  const handleSocialLogin = (provider: "Google" | "Facebook" | "Apple") => {
+    setUserProfile({
+      name: `${provider} Buyer`,
+      email: `buyer@${provider.toLowerCase()}.demo`,
+      role: "buyer",
+      avatarInitials: "KB",
+      city: "Phnom Penh",
+    });
+    router.push("/");
   };
 
   const handleSignOut = () => {
@@ -103,321 +143,186 @@ function SignInContent() {
       avatarInitials: "G",
       city: "Phnom Penh",
     });
-    setName("");
-    setStoreName("");
+    setStep("email");
     setEmail("");
+    setName("");
     setPassword("");
     setError(null);
   };
 
-  const switchRoleQuick = (next: AccountRole) => {
-    chooseRole(next);
-    router.push(next === "seller" ? "/seller" : "/");
-  };
-
-  const isSeller = role === "seller";
-
   return (
-    <div className="auth-page">
-      {/* Clean focused top bar — no search bar, no category row, no footer */}
-      <header className="auth-topbar">
-        <Link href="/" className="brand-btn" aria-label="Kesar homepage">
-          <KesarLogo size="md" />
+    <div className={styles.shell}>
+      <aside className={styles.leftPane} aria-label="Kesar Buyer Login">
+        <div className={styles.leftInner}>
+          <Link href="/" className={styles.brandLink} aria-label="Kesar home">
+            <KesarLogo size="md" />
+          </Link>
+
+          <h2 className={styles.leftHeading}>
+            Buy or discover
+            <br />
+            any item, anytime
+          </h2>
+
+          <div className={styles.leftVisualWrap}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/auth-side-visual.png"
+              alt="Curated everyday products on Kesar"
+              className={styles.leftVisualImg}
+            />
+          </div>
+        </div>
+      </aside>
+
+      <main className={styles.rightPane}>
+        <Link href="/" className={styles.backLink}>
+          <UiIcon name="arrow-left" size={14} />
+          <span>Back to Kesar</span>
         </Link>
 
-        <Link href="/" className="auth-back-link">
-          <UiIcon name="arrow-left" size={16} />
-          <span>Back to marketplace</span>
-        </Link>
-      </header>
-
-      <main className="auth-main">
-        <div className="auth-frame">
-          {/* Left Deep Green Brand Panel */}
-          <aside className="auth-visual-panel" aria-label="Kesar account benefits">
-            <div className="auth-visual-badge">
-              {isSeller ? "Kesar Seller Studio" : "Kesar Marketplace"}
-            </div>
-
-            <h2 className="auth-visual-title">
-              {isSeller
-                ? "Turn your craft into a thriving Cambodian storefront."
-                : "Discover fashion, beauty & home goods made closer to you."}
-            </h2>
-
-            <p className="auth-visual-copy">
-              {isSeller
-                ? "Publish products with sizes and colours, manage stock in real time, and fulfill customer orders from one calm dashboard."
-                : "Save your favourites, compare variants before buying, and check out with transparent delivery fees and return policies."}
-            </p>
-
-            <ul className="auth-benefits">
-              {isSeller ? (
-                <>
-                  <li>
-                    <span className="auth-benefit-check" aria-hidden="true">
-                      <UiIcon name="check" size={13} />
-                    </span>
-                    <span>Instant storefront &amp; product publishing</span>
-                  </li>
-                  <li>
-                    <span className="auth-benefit-check" aria-hidden="true">
-                      <UiIcon name="check" size={13} />
-                    </span>
-                    <span>Live order queue &amp; stock tracking</span>
-                  </li>
-                  <li>
-                    <span className="auth-benefit-check" aria-hidden="true">
-                      <UiIcon name="check" size={13} />
-                    </span>
-                    <span>Switch back to Buyer shopping anytime</span>
-                  </li>
-                </>
-              ) : (
-                <>
-                  <li>
-                    <span className="auth-benefit-check" aria-hidden="true">
-                      <UiIcon name="check" size={13} />
-                    </span>
-                    <span>Saved Liked items &amp; smart recommendations</span>
-                  </li>
-                  <li>
-                    <span className="auth-benefit-check" aria-hidden="true">
-                      <UiIcon name="check" size={13} />
-                    </span>
-                    <span>Delivery fees &amp; returns shown upfront</span>
-                  </li>
-                  <li>
-                    <span className="auth-benefit-check" aria-hidden="true">
-                      <UiIcon name="check" size={13} />
-                    </span>
-                    <span>Free standard delivery on orders over $75</span>
-                  </li>
-                </>
-              )}
-            </ul>
-
-            <p className="auth-visual-note">
-              Preview mode · Account details are stored locally in this browser.
-            </p>
-          </aside>
-
-          {/* Right Form Card */}
-          <section className="auth-card" aria-labelledby="auth-heading">
-            {isSignedIn ? (
-              <div className="auth-signed-in">
-                <div className="auth-avatar-lg" aria-hidden="true">
-                  {user.avatarInitials}
-                </div>
-                <span
-                  className={`pill-badge ${user.role === "seller" ? "pill-ok" : "pill-sun"}`}
-                  style={{ textTransform: "capitalize" }}
-                >
-                  {user.role} account
-                </span>
-                <h1 id="auth-heading" className="auth-heading" style={{ marginTop: 10 }}>
-                  {user.name}
-                </h1>
-                <p className="auth-sub">
-                  {user.email || "No email saved"} · {user.city}
-                </p>
-
-                <div className="auth-signed-actions">
-                  <button
-                    type="button"
-                    className="btn btn-sun auth-submit-btn"
-                    onClick={() => switchRoleQuick("buyer")}
-                  >
-                    <UiIcon name="bag" size={17} />
-                    <span>Continue shopping as Buyer</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-plum auth-submit-btn"
-                    onClick={() => switchRoleQuick("seller")}
-                  >
-                    <UiIcon name="store" size={17} />
-                    <span>Open Seller Dashboard</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-outline auth-submit-btn"
-                    onClick={handleSignOut}
-                  >
-                    Sign out
-                  </button>
-                </div>
+        <div className={styles.formBox}>
+          {isSignedIn ? (
+            <div className={styles.signedInBox}>
+              <div className={styles.avatarBadge} aria-hidden="true">
+                {user.avatarInitials}
               </div>
-            ) : (
-              <>
-                <div className="auth-mode-tabs" role="tablist" aria-label="Authentication mode">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === "signin"}
-                    className={`auth-mode-tab ${mode === "signin" ? "active" : ""}`}
-                    onClick={() => {
-                      setMode("signin");
-                      setError(null);
-                    }}
-                  >
-                    Sign in
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === "signup"}
-                    className={`auth-mode-tab ${mode === "signup" ? "active" : ""}`}
-                    onClick={() => {
-                      setMode("signup");
-                      setError(null);
-                    }}
-                  >
-                    Create account
-                  </button>
-                </div>
+              <h1 className={styles.formTitle} style={{ marginBottom: 4 }}>
+                {user.name}
+              </h1>
+              <p className={styles.signedInMeta}>
+                Signed in as {user.role === "seller" ? "Seller" : "Buyer"}
+                {user.email ? ` · ${user.email}` : ""}
+              </p>
 
-                <div className="auth-header">
-                  <h1 id="auth-heading" className="auth-heading">
-                    {mode === "signin" ? "Welcome back" : "Join Kesar"}
-                  </h1>
-                  <p className="auth-sub">
-                    {mode === "signin"
-                      ? "Choose whether you are signing in as a buyer or seller."
-                      : "Start as a normal buyer or create your seller account."}
-                  </p>
-                </div>
-
-                {/* Role Selection: Normal Buyer vs Become a Seller */}
-                <div
-                  className="auth-role-grid"
-                  role="radiogroup"
-                  aria-label="Account type"
+              <div className={styles.signedInActions}>
+                <button
+                  type="button"
+                  className={`${styles.continueBtn} ${styles.continueBtnReady}`}
+                  onClick={() => router.push("/")}
                 >
+                  Continue shopping
+                </button>
+                {user.role === "seller" ? (
                   <button
                     type="button"
-                    role="radio"
-                    aria-checked={role === "buyer"}
-                    className={`auth-role-option ${role === "buyer" ? "selected-buyer" : ""}`}
-                    onClick={() => {
-                      setRole("buyer");
-                      setError(null);
-                    }}
+                    className={styles.outlineBtn}
+                    onClick={() => router.push("/seller")}
                   >
-                    <span className="auth-role-icon auth-role-icon-buyer" aria-hidden="true">
-                      <UiIcon name="bag" size={18} />
-                    </span>
-                    <span className="auth-role-text">
-                      <strong>Buyer</strong>
-                      <span>{mode === "signin" ? "Normal shopping" : "Shop & save items"}</span>
-                    </span>
-                    <span className="auth-role-dot" aria-hidden="true" />
+                    Open Seller Studio
                   </button>
-
+                ) : (
                   <button
                     type="button"
-                    role="radio"
-                    aria-checked={role === "seller"}
-                    className={`auth-role-option ${role === "seller" ? "selected-seller" : ""}`}
-                    onClick={() => {
-                      setRole("seller");
-                      setError(null);
-                    }}
+                    className={styles.outlineBtn}
+                    onClick={() => router.push("/sell")}
                   >
-                    <span className="auth-role-icon auth-role-icon-seller" aria-hidden="true">
-                      <UiIcon name="store" size={18} />
-                    </span>
-                    <span className="auth-role-text">
-                      <strong>{mode === "signin" ? "Seller" : "Become a Seller"}</strong>
-                      <span>{mode === "signin" ? "Seller Dashboard" : "Open your store"}</span>
-                    </span>
-                    <span className="auth-role-dot" aria-hidden="true" />
+                    Register to become a Seller
                   </button>
-                </div>
-
-                {error && (
-                  <div className="auth-error" role="alert">
-                    {error}
-                  </div>
                 )}
+                <button
+                  type="button"
+                  className={styles.outlineBtn}
+                  onClick={handleSignOut}
+                >
+                  Sign out
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <h1 className={styles.formTitle}>
+                {mode === "signin" ? "Log in to Kesar" : "Sign up for Kesar"}
+              </h1>
 
-                <form onSubmit={handleSubmit} className="auth-form" noValidate>
+              {error && (
+                <div className={styles.errorBox} role="alert">
+                  {error}
+                </div>
+              )}
+
+              {step === "email" ? (
+                <form onSubmit={handleContinueEmail} noValidate>
+                  <div className={styles.fieldGroup}>
+                    <label htmlFor="buyer-email" className={styles.fieldLabel}>
+                      Email address
+                    </label>
+                    <input
+                      id="buyer-email"
+                      type="email"
+                      autoComplete="email"
+                      className={styles.textInput}
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (error) setError(null);
+                      }}
+                      placeholder="Enter your email"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className={`${styles.continueBtn} ${
+                      emailValid ? styles.continueBtnReady : ""
+                    }`}
+                  >
+                    Continue
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleSubmit} noValidate>
+                  <div className={styles.emailPill}>
+                    <span>{email.trim()}</span>
+                    <button
+                      type="button"
+                      className={styles.changeBtn}
+                      onClick={() => {
+                        setStep("email");
+                        setError(null);
+                      }}
+                    >
+                      Change
+                    </button>
+                  </div>
+
                   {mode === "signup" && (
-                    <div className="field">
-                      <label htmlFor="auth-name">Full name</label>
+                    <div className={styles.fieldGroup}>
+                      <label htmlFor="buyer-name" className={styles.fieldLabel}>
+                        Full name
+                      </label>
                       <input
-                        id="auth-name"
-                        className="input auth-input"
+                        id="buyer-name"
+                        type="text"
                         autoComplete="name"
+                        className={styles.textInput}
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="e.g. Sokha Chan"
+                        placeholder="Enter your full name"
                       />
                     </div>
                   )}
 
-                  {mode === "signup" && role === "seller" && (
-                    <div className="auth-two-col">
-                      <div className="field">
-                        <label htmlFor="auth-store">Store / brand name</label>
-                        <input
-                          id="auth-store"
-                          className="input auth-input"
-                          value={storeName}
-                          onChange={(e) => setStoreName(e.target.value)}
-                          placeholder="e.g. Angkor Linen"
-                        />
-                      </div>
-                      <div className="field">
-                        <label htmlFor="auth-city">City</label>
-                        <select
-                          id="auth-city"
-                          className="input auth-input"
-                          value={city}
-                          onChange={(e) => setCity(e.target.value)}
-                        >
-                          {CAMBODIA_CITIES.map((c) => (
-                            <option key={c} value={c}>
-                              {c}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="field">
-                    <label htmlFor="auth-email">Email address</label>
-                    <input
-                      id="auth-email"
-                      type="email"
-                      className="input auth-input"
-                      autoComplete="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder={isSeller ? "store@example.com" : "you@example.com"}
-                    />
-                  </div>
-
-                  <div className="field">
-                    <label htmlFor="auth-password">Password</label>
-                    <div className="auth-password-wrap">
+                  <div className={styles.fieldGroup}>
+                    <label htmlFor="buyer-password" className={styles.fieldLabel}>
+                      Password
+                    </label>
+                    <div className={styles.passwordWrap}>
                       <input
-                        id="auth-password"
+                        id="buyer-password"
                         type={showPassword ? "text" : "password"}
-                        className="input auth-input auth-password-input"
                         autoComplete={
                           mode === "signin" ? "current-password" : "new-password"
                         }
+                        className={styles.textInput}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="At least 6 characters"
                       />
                       <button
                         type="button"
-                        className="auth-pw-toggle"
+                        className={styles.pwToggle}
                         onClick={() => setShowPassword((prev) => !prev)}
-                        aria-label={showPassword ? "Hide password" : "Show password"}
                       >
                         {showPassword ? "Hide" : "Show"}
                       </button>
@@ -426,64 +331,87 @@ function SignInContent() {
 
                   <button
                     type="submit"
-                    className={`btn auth-submit-btn ${isSeller ? "btn-plum" : "btn-sun"}`}
+                    className={`${styles.continueBtn} ${styles.continueBtnReady}`}
                   >
-                    <span>
-                      {mode === "signin"
-                        ? isSeller
-                          ? "Sign in to Seller Dashboard"
-                          : "Sign in as Buyer"
-                        : isSeller
-                          ? "Create Seller Account"
-                          : "Create Buyer Account"}
-                    </span>
+                    {mode === "signin" ? "Log in" : "Create account"}
                   </button>
                 </form>
+              )}
 
-                <div className="auth-switch-prompt">
-                  {mode === "signin" ? (
-                    <>
-                      <span>New to Kesar?</span>{" "}
-                      <button
-                        type="button"
-                        className="auth-inline-link"
-                        onClick={() => {
-                          setMode("signup");
-                          setError(null);
-                        }}
-                      >
-                        Create an account
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <span>Already have an account?</span>{" "}
-                      <button
-                        type="button"
-                        className="auth-inline-link"
-                        onClick={() => {
-                          setMode("signin");
-                          setError(null);
-                        }}
-                      >
-                        Sign in
-                      </button>
-                    </>
-                  )}
-                </div>
-              </>
-            )}
-          </section>
+              <div className={styles.orDivider} aria-hidden="true">
+                or
+              </div>
+
+              <div className={styles.socialStack}>
+                <button
+                  type="button"
+                  className={`${styles.socialBtn} ${styles.googleBtn}`}
+                  onClick={() => handleSocialLogin("Google")}
+                >
+                  <GoogleGlyph />
+                  <span>Continue with Google</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`${styles.socialBtn} ${styles.facebookBtn}`}
+                  onClick={() => handleSocialLogin("Facebook")}
+                >
+                  <FacebookGlyph />
+                  <span>Continue with Facebook</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`${styles.socialBtn} ${styles.appleBtn}`}
+                  onClick={() => handleSocialLogin("Apple")}
+                >
+                  <AppleGlyph />
+                  <span>Continue with Apple</span>
+                </button>
+              </div>
+
+              <p className={styles.legalNote}>
+                This site is protected by reCAPTCHA Enterprise and the Kesar{" "}
+                <Link href="/help">Privacy Policy</Link> and{" "}
+                <Link href="/about">Terms of Service</Link> apply.
+              </p>
+
+              <div className={styles.bottomPrompt}>
+                {mode === "signin" ? (
+                  <>
+                    Don&apos;t have an account?{" "}
+                    <button
+                      type="button"
+                      className={styles.inlineLinkBtn}
+                      onClick={() => {
+                        setMode("signup");
+                        setError(null);
+                      }}
+                    >
+                      Sign up
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    Already have an account?{" "}
+                    <button
+                      type="button"
+                      className={styles.inlineLinkBtn}
+                      onClick={() => {
+                        setMode("signin");
+                        setError(null);
+                      }}
+                    >
+                      Log in
+                    </button>
+                  </>
+                )}
+              </div>
+            </>
+          )}
         </div>
       </main>
     </div>
-  );
-}
-
-export default function SignInPage() {
-  return (
-    <Suspense fallback={<div className="auth-page" />}>
-      <SignInContent />
-    </Suspense>
   );
 }

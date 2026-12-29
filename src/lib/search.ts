@@ -109,12 +109,12 @@ export interface SearchSuggestions {
 }
 
 const CATEGORY_ALIASES: Record<string, string[]> = {
-  cat_women: ["women", "dress", "linen", "trench", "knit", "slip", "fashion"],
-  cat_men: ["men", "shirt", "overshirt", "polo", "tee", "parka", "jacket", "fashion"],
-  cat_shoes: ["shoes", "sneaker", "sneakers", "trainer", "loafer", "bag", "tote", "sling"],
-  cat_acc: ["accessories", "watch", "ring", "wallet", "card", "keychain", "leather"],
-  cat_beauty: ["beauty", "skincare", "serum", "cleanser", "balm", "perfume", "lotion"],
-  cat_home: ["home", "living", "bottle", "mug", "lamp", "carafe", "throw", "ceramic"],
+  cat_furniture: ["furniture", "chair", "armchair", "sofa", "table", "desk", "lamp", "home", "living"],
+  cat_travel: ["travel", "suitcase", "luggage", "backpack", "duffle", "carryon", "passport", "bottle"],
+  cat_tech: ["tech", "technology", "headphones", "keyboard", "speaker", "ipad", "tablet", "watch", "laptop", "charger"],
+  cat_sneakers: ["sneakers", "sneaker", "shoes", "shoe", "trainer", "runner", "footwear", "lowtop"],
+  cat_handbag: ["handbag", "hand bag", "bag", "tote", "purse", "crossbody", "shoulder", "clutch", "leather"],
+  cat_books: ["books", "book", "journal", "notebook", "monograph", "reading", "hardcover", "edition"],
 };
 
 export function getSearchSuggestions(

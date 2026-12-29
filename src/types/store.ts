@@ -40,6 +40,15 @@ export interface StoreInfo {
 export type SizeOption = [label: string, delta: number];
 export type ColorOption = [name: string, hex: string, softBg: string];
 
+export interface ProductColorVariant {
+  colourName: string;
+  swatchHex: string;
+  softBg: string;
+  /** Real photographs of THIS exact product in THIS colour (empty when photo is coming soon) */
+  images: string[];
+  skuCode: string;
+}
+
 export interface Product {
   id: string;
   store_id: string;
@@ -47,7 +56,11 @@ export interface Product {
   title: string;
   photo: string;
   secondaryPhoto?: string;
+  /** Structured per-colour variants with real images[] per colour */
+  variants: ProductColorVariant[];
   isNew?: boolean;
+  compareAtPrice?: number;
+  winterGroup?: "womens" | "mens" | "kids" | "boots" | "accessories" | "cashmere";
   icon: CategoryIcon;
   isBottle?: boolean;
   featured: boolean;

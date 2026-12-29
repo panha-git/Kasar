@@ -39,17 +39,17 @@ import type {
 } from "@/types/store";
 
 const STORAGE_KEYS = {
-  products: "kesar_products_v3",
-  cart: "kesar_cart_v1",
-  wishlist: "kesar_wishlist_v1",
-  viewed: "kesar_viewed_v1",
-  orders: "kesar_orders_v1",
-  reviews: "kesar_reviews_v1",
+  products: "kesar_products_v8",
+  cart: "kesar_cart_v2",
+  wishlist: "kesar_wishlist_v2",
+  viewed: "kesar_viewed_v2",
+  orders: "kesar_orders_v2",
+  reviews: "kesar_reviews_v2",
   user: "kesar_user_v2",
   promo: "kesar_promo_v1",
   theme: "kesar_theme",
   roleChosen: "kesar_role_chosen_v1",
-  compare: "kesar_compare_v1",
+  compare: "kesar_compare_v2",
 };
 
 const DEFAULT_USER: UserProfile = {
@@ -135,7 +135,8 @@ interface StoreContextValue {
 
   // Quick View
   quickViewProductId: string | null;
-  openQuickView: (productId: string) => void;
+  quickViewColorIndex: number;
+  openQuickView: (productId: string, colorIndex?: number) => void;
   closeQuickView: () => void;
 
   // Orders & Reviews
@@ -162,6 +163,7 @@ interface StoreContextValue {
       | "id"
       | "rating"
       | "reviews"
+      | "variants"
       | "variantStock"
       | "deliveryFee"
       | "freeDeliveryOver"
@@ -258,6 +260,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [quickViewProductId, setQuickViewProductId] = useState<string | null>(null);
+  const [quickViewColorIndex, setQuickViewColorIndex] = useState<number>(0);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
@@ -711,12 +714,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     pushToast("Cleared comparison list", "info");
   }, [pushToast]);
 
-  const openQuickView = useCallback((productId: string) => {
+  const openQuickView = useCallback((productId: string, colorIndex = 0) => {
+    setQuickViewColorIndex(colorIndex);
     setQuickViewProductId(productId);
   }, []);
 
   const closeQuickView = useCallback(() => {
     setQuickViewProductId(null);
+    setQuickViewColorIndex(0);
   }, []);
 
   const moveCartToWishlist = useCallback(
@@ -1049,6 +1054,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         | "id"
         | "rating"
         | "reviews"
+        | "variants"
         | "variantStock"
         | "deliveryFee"
         | "freeDeliveryOver"
@@ -1064,10 +1070,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }
       }
       const totalStock = Object.values(variantStock).reduce((sum, n) => sum + n, 0);
+      const primaryPhoto = input.photo || "/photos/products/furn_armchair.jpg";
       const created: Product = {
         ...input,
         id: `p_custom_${Date.now()}`,
-        photo: input.photo || "/photos/hero-product.jpg",
+        photo: primaryPhoto,
+        variants: input.colors.map(([colourName, swatchHex, softBg], idx) => ({
+          colourName,
+          swatchHex,
+          softBg,
+          images: idx === 0 ? [primaryPhoto] : [],
+          skuCode:
+            colourName
+              .replace(/[^a-zA-Z0-9]/g, "")
+              .toUpperCase()
+              .slice(0, 3) || "DEF",
+        })),
         rating: null,
         reviews: 0,
         stock: totalStock,
@@ -1146,6 +1164,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     compareOpen,
     setCompareOpen,
     quickViewProductId,
+    quickViewColorIndex,
     openQuickView,
     closeQuickView,
     placeOrder,
