@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useStore } from "@/context/StoreContext";
 import { ProductCard } from "@/components/ProductCard";
 import { SAMPLE_DATA_LABEL } from "@/data/catalog";
+import { getSearchSuggestions } from "@/lib/search";
 
 const NEW_ARRIVAL_IDS = [
   "p_solis_dress",
@@ -17,12 +18,14 @@ const NEW_ARRIVAL_IDS = [
   "p_vanta_mug",
 ];
 
-const POPULAR_FASHION_IDS = [
-  "p_solis_trench",
-  "p_loom_tee",
-  "p_stride_loafer",
-  "p_solis_knit",
-];
+const CATEGORY_SOFT_BG: Record<string, string> = {
+  cat_women: "#EFE6DC",
+  cat_men: "#DFEAE4",
+  cat_shoes: "#EDE8DF",
+  cat_acc: "#E4EBE7",
+  cat_beauty: "#F1EAE2",
+  cat_home: "#E1ECE6",
+};
 
 export function KesarApp() {
   const { categories, products, search, setSearch } = useStore();
@@ -30,16 +33,12 @@ export function KesarApp() {
 
   const searchResults = useMemo(() => {
     if (!query) return null;
-    const matchingCategories = categories.filter((cat) =>
-      cat.name_en.toLowerCase().includes(query)
-    );
-    const matchingCategoryIds = new Set(matchingCategories.map((c) => c.id));
-    const matchingProducts = products.filter(
-      (p) =>
-        p.title.toLowerCase().includes(query) ||
-        matchingCategoryIds.has(p.category_id)
-    );
-    return { matchingCategories, matchingProducts };
+    const res = getSearchSuggestions(query, categories, products, 6, 25);
+    return {
+      matchingCategories: res.categories,
+      matchingProducts: res.products,
+      usedFuzzy: res.usedFuzzy,
+    };
   }, [categories, products, query]);
 
   const newArrivals = useMemo(() => {
@@ -49,14 +48,6 @@ export function KesarApp() {
     );
   }, [products]);
 
-  const popularFashion = useMemo(() => {
-    const map = new Map(products.map((p) => [p.id, p]));
-    return POPULAR_FASHION_IDS.map((id) => map.get(id)).filter(
-      (p): p is NonNullable<typeof p> => Boolean(p)
-    );
-  }, [products]);
-
-  // Live search results view
   if (searchResults) {
     const { matchingCategories, matchingProducts } = searchResults;
     return (
@@ -106,7 +97,7 @@ export function KesarApp() {
             </p>
             <button
               type="button"
-              className="btn btn-sun"
+              className="btn btn-plum"
               onClick={() => setSearch("")}
             >
               Back to homepage
@@ -124,27 +115,40 @@ export function KesarApp() {
   }
 
   return (
-    <main>
-      {/* Welcome Banner: ~60% viewport height in deep green #0F3D34 so Categories peek in below */}
-      <section className="welcome-banner" aria-label="Welcome to Kesar">
-        <div className="wrap welcome-banner-grid">
-          <div className="welcome-banner-copy">
-            <h1 className="welcome-banner-title">
-              <span className="welcome-title-lead">Welcome to</span>{" "}
-              <span className="welcome-title-brand">Kesar</span>
+    <main className="home-white-canvas">
+      {/* Curved Cream (#F6EEDC) & Pale Green (#CFE3D8) Hero (~650px tall on desktop) */}
+      <section className="curved-hero" aria-label="Welcome to Kesar">
+        {/* Smooth wide curve dividing soft cream top and pale green bottom */}
+        <svg
+          className="curved-hero-wave"
+          viewBox="0 0 1440 320"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M0,152 C380,256 960,28 1440,136 L1440,320 L0,320 Z"
+            fill="#CFE3D8"
+          />
+        </svg>
+
+        <div className="wrap curved-hero-inner">
+          <div className="curved-hero-copy">
+            <h1 className="curved-hero-heading">
+              Welcome to Kesar.
+              <br />
+              Shop local Cambodia.
             </h1>
-            <span className="welcome-title-rule" aria-hidden="true" />
-            <p className="welcome-banner-sub">
-              Shop fashion, beauty and home goods from Cambodian sellers
+            <p className="curved-hero-sub">
+              Fashion, beauty and home goods from Cambodian sellers.
             </p>
-            <div className="welcome-banner-actions">
+            <div className="curved-hero-cta-wrap">
               <a
-                href="#new-arrivals"
-                className="btn btn-sun welcome-cta"
+                href="#categories"
+                className="curved-hero-btn"
                 onClick={(e) => {
                   e.preventDefault();
                   document
-                    .getElementById("new-arrivals")
+                    .getElementById("categories")
                     ?.scrollIntoView({ behavior: "smooth" });
                 }}
               >
@@ -153,131 +157,75 @@ export function KesarApp() {
             </div>
           </div>
 
-          <div className="hero-new-arrivals" aria-label="New arrivals showcase">
-            <div className="hero-new-head">
-              <span className="hero-new-badge">New Arrivals</span>
-              <a
-                href="#new-arrivals"
-                className="hero-new-link"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document
-                    .getElementById("new-arrivals")
-                    ?.scrollIntoView({ behavior: "smooth" });
-                }}
-              >
-                See all {newArrivals.length}
-              </a>
-            </div>
-
-            <div className="hero-new-grid">
-              {newArrivals.slice(0, 4).map((item) => (
-                <Link
-                  key={item.id}
-                  href={`/product/${item.id}`}
-                  className="hero-new-tile"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.photo}
-                    alt={item.title}
-                    className="hero-new-photo"
-                  />
-                  <span className="hero-new-meta">
-                    <span className="hero-new-name">{item.title}</span>
-                    <strong className="hero-new-price">${item.base}</strong>
-                  </span>
-                </Link>
-              ))}
-            </div>
+          <div className="curved-hero-visual">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/photos/hero-cart-cutout.png"
+              alt="Shopping cart filled with boxes and surrounded by shopping bags"
+              className="curved-hero-cutout"
+            />
           </div>
         </div>
       </section>
 
-      {/* 1. Categories: six compact cards in one row (3 per row on phones) */}
+      {/* 1. Shop by category: 6 tall rounded cards in 1 row (2 per row on phones) */}
       <section
         id="categories"
-        className="wrap home-section home-categories-section"
-        aria-labelledby="home-categories-heading"
+        className="wrap home-white-section"
+        aria-labelledby="shop-category-heading"
       >
-        <div className="home-section-head">
-          <h2 id="home-categories-heading" className="home-section-title">
-            Categories
+        <div className="home-white-head">
+          <h2 id="shop-category-heading" className="home-white-title">
+            Shop by category
           </h2>
-          <span className="sample-tag" title={SAMPLE_DATA_LABEL}>
-            Sample catalog
-          </span>
         </div>
 
-        <div className="compact-cat-grid">
+        <div className="tall-cat-grid">
           {categories.map((cat) => (
             <Link
               key={cat.id}
               href={`/category/${cat.id}`}
-              className="compact-cat-card"
+              className="tall-cat-card"
+              style={{
+                backgroundColor: CATEGORY_SOFT_BG[cat.id] ?? "#E9EFEA",
+              }}
             >
-              <div className="compact-cat-photo-wrap">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={cat.image}
-                  alt={cat.name_en}
-                  className="compact-cat-photo"
-                  loading="lazy"
-                />
-              </div>
-              <span className="compact-cat-name">{cat.name_en}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={cat.image}
+                alt={cat.name_en}
+                className="tall-cat-img"
+                loading="lazy"
+              />
+              <div className="tall-cat-scrim" aria-hidden="true" />
+              <span className="tall-cat-title">{cat.name_en}</span>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* 2. New arrivals: 8 products, 4 per row (2 on phones) */}
+      {/* 2. New arrivals: 8 product cards with photo, name and price */}
       <section
         id="new-arrivals"
-        className="wrap home-section"
+        className="wrap home-white-section home-white-section-last"
         aria-labelledby="new-arrivals-heading"
       >
-        <div className="home-section-head">
+        <div className="home-white-head">
           <div>
-            <h2 id="new-arrivals-heading" className="home-section-title">
+            <h2 id="new-arrivals-heading" className="home-white-title">
               New arrivals
             </h2>
-            <p className="home-section-note">Sample products and prices</p>
+            <p className="home-white-sub">
+              Sample products and prices — no invented ratings
+            </p>
           </div>
-          <Link href="/category/cat_women" className="home-section-link">
-            Browse Women
-          </Link>
+          <span className="sample-pill-highlight" title={SAMPLE_DATA_LABEL}>
+            Sample catalog
+          </span>
         </div>
 
         <div className="home-product-grid">
           {newArrivals.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </section>
-
-      {/* 3. Popular in Fashion: 4 products, 4 per row (2 on phones) */}
-      <section
-        id="popular-fashion"
-        className="wrap home-section"
-        aria-labelledby="popular-fashion-heading"
-      >
-        <div className="home-section-head">
-          <div>
-            <h2 id="popular-fashion-heading" className="home-section-title">
-              Popular in Fashion
-            </h2>
-            <p className="home-section-note">
-              Curated sample fashion selection
-            </p>
-          </div>
-          <Link href="/category/cat_shoes" className="home-section-link">
-            Shoes &amp; Bags
-          </Link>
-        </div>
-
-        <div className="home-product-grid">
-          {popularFashion.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>

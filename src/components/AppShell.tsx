@@ -8,6 +8,9 @@ import { Header } from "@/components/Header";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CheckoutModal } from "@/components/CheckoutModal";
 import { RoleWelcomeModal } from "@/components/RoleWelcomeModal";
+import { QuickViewModal } from "@/components/QuickViewModal";
+import { CompareBar } from "@/components/CompareBar";
+import { CompareModal } from "@/components/CompareModal";
 import { ToastStack } from "@/components/ToastStack";
 import { KesarLogo } from "@/components/KesarLogo";
 import { SAMPLE_DATA_LABEL } from "@/data/catalog";
@@ -18,6 +21,8 @@ const FOOTER_LINKS = [
   { href: "/delivery", label: "Delivery" },
   { href: "/returns", label: "Returns" },
   { href: "/contact", label: "Contact" },
+  { href: "/signin", label: "Sign in" },
+  { href: "/seller", label: "Seller Studio" },
 ];
 
 function AppFrame({ children }: { children: React.ReactNode }) {
@@ -62,6 +67,9 @@ function AppFrame({ children }: { children: React.ReactNode }) {
 
       <CartDrawer />
       <CheckoutModal />
+      <QuickViewModal />
+      <CompareBar />
+      <CompareModal />
       <RoleWelcomeModal />
       <ToastStack />
     </div>

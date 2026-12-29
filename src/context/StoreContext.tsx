@@ -49,6 +49,7 @@ const STORAGE_KEYS = {
   promo: "kesar_promo_v1",
   theme: "kesar_theme",
   roleChosen: "kesar_role_chosen_v1",
+  compare: "kesar_compare_v1",
 };
 
 const DEFAULT_USER: UserProfile = {
@@ -122,6 +123,20 @@ interface StoreContextValue {
   isWishlisted: (productId: string) => boolean;
   recordProductView: (productId: string) => void;
   clearSavedLikesAndViews: () => void;
+
+  // Compare (up to 3 products from the same category)
+  compareIds: string[];
+  toggleCompare: (productId: string) => void;
+  isCompared: (productId: string) => boolean;
+  removeFromCompare: (productId: string) => void;
+  clearCompare: () => void;
+  compareOpen: boolean;
+  setCompareOpen: (open: boolean) => void;
+
+  // Quick View
+  quickViewProductId: string | null;
+  openQuickView: (productId: string) => void;
+  closeQuickView: () => void;
 
   // Orders & Reviews
   placeOrder: (
@@ -242,6 +257,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [sortBy, setSortBy] = useState<SortOption>("featured");
 
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+  const [quickViewProductId, setQuickViewProductId] = useState<string | null>(null);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -278,6 +296,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setCart(safeRead<CartItem[]>(STORAGE_KEYS.cart, []));
       setWishlist(safeRead<string[]>(STORAGE_KEYS.wishlist, []));
       setViewedIds(safeRead<string[]>(STORAGE_KEYS.viewed, []));
+      setCompareIds(safeRead<string[]>(STORAGE_KEYS.compare, []).slice(0, 3));
       setOrders(safeRead<Order[]>(STORAGE_KEYS.orders, INITIAL_ORDERS));
       setReviews(safeRead<ProductReview[]>(STORAGE_KEYS.reviews, INITIAL_REVIEWS));
       setUser(safeRead<UserProfile>(STORAGE_KEYS.user, DEFAULT_USER));
@@ -293,12 +312,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           setTheme("light");
           applyThemeToDom("light");
         }
-        const roleChosen = window.localStorage.getItem(STORAGE_KEYS.roleChosen);
-        if (!roleChosen) {
-          setWelcomeOpen(true);
-        }
       } catch {
-        setWelcomeOpen(true);
+        // ignore storage errors
       }
       setHydrated(true);
     });
@@ -329,6 +344,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (!hydrated) return;
     safeWrite(STORAGE_KEYS.viewed, viewedIds);
   }, [hydrated, viewedIds]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    safeWrite(STORAGE_KEYS.compare, compareIds);
+  }, [hydrated, compareIds]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -642,6 +662,62 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setViewedIds([]);
     pushToast("Cleared saved liked items and viewing history", "info");
   }, [pushToast]);
+
+  const toggleCompare = useCallback(
+    (productId: string) => {
+      const target = products.find((p) => p.id === productId);
+      if (!target) return;
+      if (compareIds.includes(productId)) {
+        setCompareIds((prev) => prev.filter((id) => id !== productId));
+        pushToast(`Removed ${target.title} from compare`, "info");
+        return;
+      }
+      if (compareIds.length > 0) {
+        const first = products.find((p) => p.id === compareIds[0]);
+        if (first && first.category_id !== target.category_id) {
+          const catName =
+            CATEGORIES.find((c) => c.id === first.category_id)?.name_en ??
+            "the same category";
+          pushToast(
+            `Compare up to 3 items from ${catName} only. Clear compare to switch categories.`,
+            "warn"
+          );
+          return;
+        }
+      }
+      if (compareIds.length >= 3) {
+        pushToast("You can compare up to 3 products at once.", "warn");
+        return;
+      }
+      const nextCount = compareIds.length + 1;
+      setCompareIds((prev) => (prev.includes(productId) ? prev : [...prev, productId]));
+      pushToast(`Added ${target.title} to compare (${nextCount}/3)`, "ok");
+    },
+    [compareIds, products, pushToast]
+  );
+
+  const isCompared = useCallback(
+    (productId: string) => compareIds.includes(productId),
+    [compareIds]
+  );
+
+  const removeFromCompare = useCallback((productId: string) => {
+    setCompareIds((prev) => prev.filter((id) => id !== productId));
+  }, []);
+
+  const clearCompare = useCallback(() => {
+    setCompareIds([]);
+    setCompareOpen(false);
+    pushToast("Cleared comparison list", "info");
+  }, [pushToast]);
+
+  const openQuickView = useCallback((productId: string) => {
+    setQuickViewProductId(productId);
+  }, []);
+
+  const closeQuickView = useCallback(() => {
+    setQuickViewProductId(null);
+  }, []);
 
   const moveCartToWishlist = useCallback(
     (key: string) => {
@@ -1062,6 +1138,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     isWishlisted,
     recordProductView,
     clearSavedLikesAndViews,
+    compareIds,
+    toggleCompare,
+    isCompared,
+    removeFromCompare,
+    clearCompare,
+    compareOpen,
+    setCompareOpen,
+    quickViewProductId,
+    openQuickView,
+    closeQuickView,
     placeOrder,
     updateOrderStatus,
     cancelOrder,

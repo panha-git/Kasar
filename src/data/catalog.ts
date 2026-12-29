@@ -158,9 +158,11 @@ export const STORES: StoreInfo[] = [
 
 type ProductSeed = Omit<
   Product,
-  "photo" | "variantStock" | "deliveryFee" | "freeDeliveryOver" | "deliveryEstimate" | "returnPolicy" | "specs"
+  "photo" | "secondaryPhoto" | "variantStock" | "deliveryFee" | "freeDeliveryOver" | "deliveryEstimate" | "returnPolicy" | "specs"
 > & {
   photo?: string;
+  secondaryPhoto?: string;
+  isNew?: boolean;
   variantStock?: Record<string, number>;
   deliveryFee?: number;
   freeDeliveryOver?: number;
@@ -168,6 +170,68 @@ type ProductSeed = Omit<
   returnPolicy?: string;
   specs?: [label: string, value: string][];
 };
+
+const CATEGORY_PHOTOS: Record<string, string[]> = {
+  cat_women: [
+    "/photos/p_solis_dress.jpg",
+    "/photos/p_solis_knit.jpg",
+    "/photos/p_solis_slip.jpg",
+    "/photos/p_solis_trench.jpg",
+  ],
+  cat_men: [
+    "/photos/p_loom_overshirt.jpg",
+    "/photos/p_loom_parka.jpg",
+    "/photos/p_loom_polo.jpg",
+    "/photos/p_loom_tee.jpg",
+  ],
+  cat_shoes: [
+    "/photos/p_stride_loafer.jpg",
+    "/photos/p_stride_runner.jpg",
+    "/photos/p_stride_sling.jpg",
+    "/photos/p_stride_tote.jpg",
+  ],
+  cat_acc: [
+    "/photos/p_aurum_card.jpg",
+    "/photos/p_aurum_key.jpg",
+    "/photos/p_aurum_ring.jpg",
+    "/photos/p_aurum_watch.jpg",
+  ],
+  cat_beauty: [
+    "/photos/p_bot_balm.jpg",
+    "/photos/p_bot_cleanser.jpg",
+    "/photos/p_bot_edp.jpg",
+    "/photos/p_bot_serum.jpg",
+  ],
+  cat_home: [
+    "/photos/p_vanta.jpg",
+    "/photos/p_vanta_carafe.jpg",
+    "/photos/p_vanta_lamp.jpg",
+    "/photos/p_vanta_mug.jpg",
+    "/photos/p_vanta_throw.jpg",
+  ],
+};
+
+const NEW_ARRIVAL_ID_SET = new Set([
+  "p_solis_dress",
+  "p_loom_overshirt",
+  "p_stride_runner",
+  "p_bot_serum",
+  "p_vanta_lamp",
+  "p_aurum_watch",
+  "p_stride_tote",
+  "p_vanta_mug",
+]);
+
+function pickSecondaryPhoto(seed: ProductSeed, primary: string): string {
+  if (seed.secondaryPhoto) return seed.secondaryPhoto;
+  const pool = CATEGORY_PHOTOS[seed.category_id] ?? [];
+  const idx = pool.indexOf(primary);
+  if (idx >= 0 && pool.length > 1) {
+    return pool[(idx + 1) % pool.length];
+  }
+  const alt = pool.find((p) => p !== primary);
+  return alt ?? primary;
+}
 
 function buildDeterministicVariantStock(
   seed: ProductSeed
@@ -193,12 +257,15 @@ function buildDeterministicVariantStock(
 function hydrateProduct(seed: ProductSeed): Product {
   const variantStock = buildDeterministicVariantStock(seed);
   const totalStock = Object.values(variantStock).reduce((sum, n) => sum + n, 0);
+  const photo = seed.photo ?? `/photos/${seed.id}.jpg`;
   return {
     ...seed,
     // Never invent ratings or review counts for sample products
     rating: null,
     reviews: 0,
-    photo: seed.photo ?? `/photos/${seed.id}.jpg`,
+    photo,
+    secondaryPhoto: pickSecondaryPhoto(seed, photo),
+    isNew: seed.isNew ?? NEW_ARRIVAL_ID_SET.has(seed.id),
     stock: totalStock,
     variantStock,
     deliveryFee: seed.deliveryFee ?? 6,

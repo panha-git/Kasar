@@ -46,6 +46,8 @@ export interface Product {
   category_id: string;
   title: string;
   photo: string;
+  secondaryPhoto?: string;
+  isNew?: boolean;
   icon: CategoryIcon;
   isBottle?: boolean;
   featured: boolean;
@@ -142,7 +144,7 @@ export interface UserProfile {
 
 export type ThemeChoice = "system" | "light" | "dark";
 
-export type SortOption = "featured" | "price-asc" | "price-desc" | "rating" | "reviews";
+export type SortOption = "featured" | "newest" | "price-asc" | "price-desc" | "rating" | "reviews";
 
 export type MainTab = "shop" | "stores" | "orders" | "seller";
 

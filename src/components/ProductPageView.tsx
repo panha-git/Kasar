@@ -304,7 +304,7 @@ function ProductDetailContent({ product }: { product: Product }) {
           <div className="pdp-actions">
             <button
               type="button"
-              className="btn btn-sun pdp-add-btn"
+              className="btn btn-plum pdp-add-btn"
               disabled={variantStock <= 0}
               onClick={() => addToCart(product.id, sizeIdx, colorIdx, 1)}
             >
