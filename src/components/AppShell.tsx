@@ -29,6 +29,10 @@ function AppFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAuthPage = pathname === "/signin" || pathname === "/sell";
 
+  if (pathname === "/admin") {
+    return <>{children}<ToastStack /></>;
+  }
+
   if (isAuthPage) {
     return (
       <div className="auth-shell">

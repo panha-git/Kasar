@@ -839,7 +839,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
       for (const item of cart) {
         const product = productMap.get(item.productId);
-        if (!product) continue;
+        if (!product) return { ok: false, error: "An item in your bag is no longer available. Remove it before checkout." };
+        if (!Number.isSafeInteger(item.qty) || item.qty <= 0 || !product.sizes[item.sizeIndex] || !product.colors[item.colorIndex]) {
+          return { ok: false, error: "An item in your bag has an invalid quantity or variant." };
+        }
         const avail = getVariantStock(product, item.sizeIndex, item.colorIndex);
         if (item.qty > avail) {
           return {
@@ -848,7 +851,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           };
         }
         const vKey = `${product.id}|${item.sizeIndex}:${item.colorIndex}`;
-        variantDeductions.set(vKey, (variantDeductions.get(vKey) ?? 0) + item.qty);
+        const required = (variantDeductions.get(vKey) ?? 0) + item.qty;
+        if (required > avail) return { ok: false, error: `Insufficient stock for ${product.title} (${avail} left).` };
+        variantDeductions.set(vKey, required);
 
         const sizeLabel = product.sizes[item.sizeIndex]?.[0] ?? "STD";
         const color = product.colors[item.colorIndex] ?? product.colors[0];
@@ -922,12 +927,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const updateOrderStatus = useCallback(
     (orderId: string, status: OrderStatus) => {
+      const order = orders.find((o) => o.id === orderId);
+      const nextStatus: Partial<Record<OrderStatus, OrderStatus>> = {
+        confirmed: "packed",
+        packed: "shipped",
+        shipped: "delivered",
+      };
+      if (!order || nextStatus[order.status] !== status) {
+        pushToast("That order status change is not available.", "warn");
+        return;
+      }
       setOrders((prev) =>
-        prev.map((o) => (o.id === orderId ? { ...o, status } : o))
+        prev.map((o) => (o.id === orderId && nextStatus[o.status] === status ? { ...o, status } : o))
       );
       pushToast(`Order ${orderId} updated to ${status}`, "info");
     },
-    [pushToast]
+    [orders, pushToast]
   );
 
   const cancelOrder = useCallback(
@@ -973,20 +988,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       for (const item of target.items) {
         const product = products.find((p) => p.id === item.productId);
         if (!product) continue;
-        const sizeIdx = Math.max(
-          0,
-          product.sizes.findIndex((s) => s[0] === item.sizeLabel)
-        );
-        const colorIdx = Math.max(
-          0,
-          product.colors.findIndex((c) => c[0] === item.colorName)
-        );
-        if (addToCart(product.id, sizeIdx, colorIdx, 1, true)) {
-          addedCount += 1;
+        const sizeIdx = product.sizes.findIndex((s) => s[0] === item.sizeLabel);
+        const colorIdx = product.colors.findIndex((c) => c[0] === item.colorName);
+        if (sizeIdx < 0 || colorIdx < 0) continue;
+        if (addToCart(product.id, sizeIdx, colorIdx, item.qty, true)) {
+          addedCount += item.qty;
         }
       }
       if (addedCount > 0) {
-        pushToast(`Added ${addedCount} item(s) from ${orderId} to your bag`, "ok");
+        const requestedCount = target.items.reduce((sum, item) => sum + item.qty, 0);
+        pushToast(
+          addedCount === requestedCount
+            ? `Added ${addedCount} item(s) from ${orderId} to your bag`
+            : `Added ${addedCount} of ${requestedCount} items; some variants are unavailable`,
+          addedCount === requestedCount ? "ok" : "warn"
+        );
         setCartOpen(true);
       } else {
         pushToast("Items from that order are currently out of stock", "warn");
@@ -1025,23 +1041,28 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const restockProduct = useCallback(
     (productId: string, amount: number) => {
       const prod = products.find((p) => p.id === productId);
+      if (!prod || !Number.isSafeInteger(amount) || amount <= 0 || !Object.keys(prod.variantStock).length) {
+        pushToast("Choose a product with variants and a positive whole-number quantity.", "warn");
+        return;
+      }
       setProducts((prev) =>
         prev.map((p) => {
           if (p.id !== productId) return p;
           const nextVariantStock = { ...p.variantStock };
           const keys = Object.keys(nextVariantStock);
           if (keys.length > 0) {
-            const perKey = Math.max(1, Math.ceil(amount / keys.length));
-            for (const k of keys) {
-              nextVariantStock[k] = (nextVariantStock[k] ?? 0) + perKey;
-            }
+            const perKey = Math.floor(amount / keys.length);
+            const remainder = amount % keys.length;
+            keys.forEach((k, index) => {
+              nextVariantStock[k] = (nextVariantStock[k] ?? 0) + perKey + (index < remainder ? 1 : 0);
+            });
           }
           const nextTotal = Object.values(nextVariantStock).reduce((s, n) => s + n, 0);
           return { ...p, variantStock: nextVariantStock, stock: nextTotal };
         })
       );
       if (prod) {
-        pushToast(`Restocked ${prod.title}`, "ok");
+        pushToast(`Added ${amount} units to ${prod.title}`, "ok");
       }
     },
     [products, pushToast]
