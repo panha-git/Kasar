@@ -160,7 +160,11 @@ export const STORES: StoreInfo[] = [
 type ProductSeed = Omit<
   Product,
   | "secondaryPhoto"
+  | "dataOrigin"
+  | "demoKey"
+  | "published"
   | "variants"
+  | "variantIds"
   | "rating"
   | "reviews"
   | "variantStock"
@@ -216,6 +220,14 @@ function buildDeterministicVariantStock(
   return map;
 }
 
+function buildVariantIds(productId: string, sizes: Product["sizes"], colors: Product["colors"]): Record<string, string> {
+  const ids: Record<string, string> = {};
+  sizes.forEach(([size], sizeIndex) => colors.forEach(([color], colorIndex) => {
+    ids[`${sizeIndex}:${colorIndex}`] = `${productId}::${encodeURIComponent(size.trim().toLowerCase())}::${encodeURIComponent(color.trim().toLowerCase())}`;
+  }));
+  return ids;
+}
+
 function hydrateProduct(seed: ProductSeed): Product {
   const variantStock = buildDeterministicVariantStock(seed);
   const totalStock = Object.values(variantStock).reduce((sum, n) => sum + n, 0);
@@ -243,6 +255,10 @@ function hydrateProduct(seed: ProductSeed): Product {
   );
   return {
     ...seed,
+    variantIds: buildVariantIds(seed.id, seed.sizes, seed.colors),
+    dataOrigin: "demo",
+    demoKey: seed.id,
+    published: true,
     rating: null,
     reviews: 0,
     secondaryPhoto: seed.secondaryPhoto,

@@ -77,9 +77,11 @@ export function KesarApp({
 
   const newArrivals = useMemo(() => {
     const map = new Map(products.map((p) => [p.id, p]));
-    return NEW_ARRIVAL_IDS.map((id) => map.get(id)).filter(
+    const featuredArrivals = NEW_ARRIVAL_IDS.map((id) => map.get(id)).filter(
       (p): p is NonNullable<typeof p> => Boolean(p)
     );
+    const included = new Set(featuredArrivals.map((product) => product.id));
+    return [...featuredArrivals, ...products.filter((product) => product.isNew && !included.has(product.id))].slice(0, 12);
   }, [products]);
 
   const railRef = useRef<HTMLDivElement>(null);
@@ -352,9 +354,9 @@ export function KesarApp({
           tabIndex={0}
           aria-label="New arrivals product carousel"
         >
-          {newArrivals.map((product) => (
+          {newArrivals.length ? newArrivals.map((product) => (
             <ProductCard key={product.id} product={product} />
-          ))}
+          )) : <div className="empty-state-card" role="status"><h3>No products are available yet</h3><p>Check back when a seller publishes a listing.</p></div>}
         </div>
       </section>
 

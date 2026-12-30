@@ -78,6 +78,8 @@ export function SellerStudioView() {
       stock: Math.max(1, Number(stock) || 10),
     });
 
+    if (!created) return;
+
     setTitle("");
     setDesc("");
     setActiveTab("shop");
@@ -92,7 +94,7 @@ export function SellerStudioView() {
             Seller Studio
           </h1>
           <p className="section-sub">
-            Manage live order fulfillment, replenish inventory, and publish new catalog drops.
+            Local preview only. Seller accounts, fulfillment, and product publishing need connected backend services.
           </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -123,18 +125,18 @@ export function SellerStudioView() {
         </div>
       </div>
 
-      {/* Live KPI Row */}
+      {/* Local preview KPI Row */}
       <div className="kpi-grid" style={{ marginBottom: 18 }}>
         <div className="kpi-card">
-          <div className="kpi-label">Gross Revenue</div>
+          <div className="kpi-label">Order value · preview</div>
           <div className="kpi-value">${activeRevenue.toFixed(2)}</div>
         </div>
         <div className="kpi-card">
-          <div className="kpi-label">Orders to Fulfill</div>
+          <div className="kpi-label">Demo orders to fulfill</div>
           <div className="kpi-value">{openOrders}</div>
         </div>
         <div className="kpi-card">
-          <div className="kpi-label">Live Catalog Items</div>
+          <div className="kpi-label">Visible preview products</div>
           <div className="kpi-value">{products.length}</div>
         </div>
         <div className="kpi-card">
@@ -155,7 +157,7 @@ export function SellerStudioView() {
           </h2>
           {orders.length === 0 ? (
             <p style={{ margin: 0, color: "var(--mute)", fontSize: "0.9rem" }}>
-              No orders placed yet. Checkout from the Shop to see live orders appear here.
+              No local preview orders are available.
             </p>
           ) : (
             <div style={{ display: "grid", gap: 10 }}>

@@ -46,7 +46,7 @@
   display:grid;
   gap:3px
 }
-.sidebar nav button,.backLink {
+.sidebar nav a,.backLink {
   height:37px;
   border:0;
   border-radius:6px;
@@ -61,22 +61,22 @@
   gap:12px;
   cursor:pointer
 }
-.sidebar nav button span {
+.sidebar nav a span {
   width:14px;
   text-align:center;
   color:#969ca4;
   font-size:16px
 }
-.sidebar nav button:hover,.backLink:hover {
+.sidebar nav a:hover,.backLink:hover {
   background:#f6f7f6;
   color:#303b33
 }
-.sidebar nav button[aria-current=page] {
+.sidebar nav a[aria-current=page] {
   background:#edf2ee;
   color:#42634a;
   font-weight:600
 }
-.sidebar nav button[aria-current=page] span {
+.sidebar nav a[aria-current=page] span {
   color:#42634a
 }
 .backLink {
@@ -712,13 +712,13 @@
   margin-top:12px;
   padding-bottom:2px
 }
-.sidebar nav button {
+.sidebar nav a {
   flex:none;
   height:33px;
   padding:0 9px;
   font-size:10px
 }
-.sidebar nav button span {
+.sidebar nav a span {
   display:none
 }
 .content {
@@ -779,3 +779,50 @@
 }
 
 }
+
+.demoNotice {
+  margin: 16px 0;
+  padding: 12px 14px;
+  border: 1px solid #e9dcc2;
+  border-radius: 5px;
+  background: #fbf7ed;
+  color: #776a50;
+  font-size: 10px;
+  line-height: 1.55;
+}
+.demoResult {
+  padding: 10px 12px;
+  background: #eef4ee;
+  border-radius: 5px;
+  color: #486a4d;
+  font-size: 11px;
+}
+.demoCounts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+.demoCounts div {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  background: #f8f9f8;
+  border: 1px solid #eceeec;
+  border-radius: 5px;
+}
+.demoCounts span { color: #888e95; font-size: 9px; }
+.demoCounts strong { color: #3f4942; font-size: 13px; }
+.productForm textarea {
+  min-height: 74px;
+  resize: vertical;
+  border: 1px solid #e1e3e6;
+  border-radius: 5px;
+  padding: 8px 10px;
+  color: #373c43;
+  background: white;
+  font: 11px var(--font-inter),sans-serif;
+}
+.productForm textarea:focus { border-color: #7c9a81; outline: 0; box-shadow: 0 0 0 3px #e9f0ea; }
+.primary:disabled,.secondary:disabled { opacity: .5; cursor: not-allowed; }
+@media(max-width:680px) { .demoCounts { grid-template-columns: 1fr; } }

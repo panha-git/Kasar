@@ -94,45 +94,11 @@ export default function BuyerLoginPage() {
       setError("Password must be at least 6 characters.");
       return;
     }
-
-    const rawDisplay =
-      mode === "signup"
-        ? name.trim()
-        : email.split("@")[0].replace(/[._-]/g, " ") || "Kesar Buyer";
-
-    const formattedName = rawDisplay
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((w) => w[0].toUpperCase() + w.slice(1))
-      .join(" ");
-
-    const initials = formattedName
-      .split(/\s+/)
-      .map((w) => w[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-
-    setUserProfile({
-      name: formattedName,
-      email: email.trim(),
-      role: "buyer",
-      avatarInitials: initials || "KB",
-      city: user.city || "Phnom Penh",
-    });
-
-    router.push("/");
+    setError("Sign-in and account creation are not connected yet. Your details were not saved and no account was created.");
   };
 
   const handleSocialLogin = (provider: "Google" | "Facebook" | "Apple") => {
-    setUserProfile({
-      name: `${provider} Buyer`,
-      email: `buyer@${provider.toLowerCase()}.demo`,
-      role: "buyer",
-      avatarInitials: "KB",
-      city: "Phnom Penh",
-    });
-    router.push("/");
+    setError(`${provider} sign-in is unavailable because authentication is not connected.`);
   };
 
   const handleSignOut = () => {
@@ -191,7 +157,7 @@ export default function BuyerLoginPage() {
                 {user.name}
               </h1>
               <p className={styles.signedInMeta}>
-                Signed in as {user.role === "seller" ? "Seller" : "Buyer"}
+                Local profile preview · not authenticated as {user.role === "seller" ? "Seller" : "Buyer"}
                 {user.email ? ` · ${user.email}` : ""}
               </p>
 
@@ -234,6 +200,9 @@ export default function BuyerLoginPage() {
               <h1 className={styles.formTitle}>
                 {mode === "signin" ? "Log in to Kesar" : "Sign up for Kesar"}
               </h1>
+              <p role="note" style={{ margin: "0 0 16px", color: "var(--mute)", fontSize: "0.82rem", lineHeight: 1.5 }}>
+                Authentication is not connected. This form will not create an account or save your details.
+              </p>
 
               {error && (
                 <div className={styles.errorBox} role="alert">

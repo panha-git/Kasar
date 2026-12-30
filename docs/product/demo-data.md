@@ -1,0 +1,25 @@
+# Demo product lifecycle
+
+## Current browser implementation
+
+- Each sample catalog seed has `dataOrigin: "demo"` and a stable `demoKey` equal to its exact catalog seed ID.
+- Legacy localStorage records are classified by exact known `INITIAL_PRODUCTS` IDs. Unknown IDs are retained as `real` and are never removed by demo cleanup.
+- Add is development-only, skips existing seed IDs/keys, and does not replace a modified seed record.
+- Clear confirms the affected demo product count, removes only demo-origin products, and removes their active cart, wishlist, comparison, and recent-view references. Historical local order snapshots remain untouched.
+- Product state persists through the existing store key. A saved empty array remains empty after reload; adding demo products again is explicit.
+- Production starts with no seed products or local order records. Product lists are filtered to real-origin records; order history is not loaded from browser storage; checkout returns unavailable until a backend order/payment service exists.
+
+## Backend implementation requirements
+
+Follow the backend architecture proposal: stable `demo_key` unique within the product seed source; server authorization and development/staging environment check for every seed/clear request; idempotent insert; preserve edited records and all real rows; archive/hide affected seed products transactionally; clean ephemeral cart/wishlist rows; preserve order snapshots and financial history; write an audit entry with actor, environment, count, and timestamp. Production seed endpoints and scripts must fail closed.
+
+## Verification scenarios
+
+- Seed once, seed twice, and verify inserted/skipped counts and stable IDs.
+- Edit a seeded product, seed again, and verify the edit remains.
+- Create a non-seed product, clear demo records, and verify the non-seed product and seller/store data remain.
+- Put demo items in cart, wishlist, compare, and recently viewed; clear and verify those references are removed.
+- Keep a demo order, clear its product, and verify the immutable order snapshot remains.
+- Reload after clear and verify no automatic seed regeneration; explicitly add again and verify safe re-seeding.
+- Production build has no admin/demo route access, no initial demo catalog or browser-order statistics, and no local checkout success.
+- Backend tests: repeated requests, unauthorized caller, concurrent seed/clear calls, transaction rollback, and audit evidence.

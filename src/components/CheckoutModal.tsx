@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId, useState } from "react";
+import React, { useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useStore } from "@/context/StoreContext";
 import { ModalDialog } from "@/components/ModalDialog";
@@ -21,15 +21,17 @@ function CheckoutContent({ titleId }: { titleId: string }) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [error, setError] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const submissionLock = useRef(false);
 
   const [shipping, setShipping] = useState<ShippingAddress>({
-    fullName: user.name,
+    fullName: user.role === "guest" ? "" : user.name,
     email: user.email,
-    phone: "+1 (503) 555-0194",
-    street: "420 NW Flanders St, Apt 4B",
-    city: user.city || "Portland",
-    postalCode: "97209",
-    country: "United States",
+    phone: "",
+    street: "",
+    city: user.city || "Phnom Penh",
+    postalCode: "",
+    country: "Cambodia",
     deliveryMethod: "standard",
   });
 
@@ -54,8 +56,12 @@ function CheckoutContent({ titleId }: { titleId: string }) {
 
   const handleShippingNext = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!shipping.fullName.trim() || !shipping.email.trim() || !shipping.street.trim()) {
-      setError("Please complete all required shipping fields.");
+    if (process.env.NODE_ENV !== "development") {
+      setError("Checkout is unavailable until KESAR connects its order and payment services. Your details were not sent.");
+      return;
+    }
+    if (!shipping.fullName.trim() || !shipping.email.trim() || !shipping.phone.trim() || !shipping.street.trim() || !shipping.city.trim()) {
+      setError("Please complete your name, email, phone, street address, and city.");
       return;
     }
     setError(null);
@@ -64,11 +70,16 @@ function CheckoutContent({ titleId }: { titleId: string }) {
 
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
+    if (submissionLock.current) return;
+    submissionLock.current = true;
+    setSubmitting(true);
     let paymentSummary = "Cash on Delivery";
     if (paymentMethod === "card") {
       const digits = cardNumber.replace(/\D/g, "");
       if (digits.length < 12) {
         setError("Enter a valid card number (at least 12 digits).");
+        submissionLock.current = false;
+        setSubmitting(false);
         return;
       }
       paymentSummary = `Card ending in ${digits.slice(-4)}`;
@@ -76,9 +87,11 @@ function CheckoutContent({ titleId }: { titleId: string }) {
       paymentSummary = "Kesar Instant Pay";
     }
 
-    const res = placeOrder(shipping, paymentMethod, paymentSummary);
+    const res = placeOrder(shipping, paymentMethod, `Preview only — ${paymentSummary}; not processed`);
     if (!res.ok || !res.order) {
       setError(res.error ?? "Unable to place order.");
+      submissionLock.current = false;
+      setSubmitting(false);
       return;
     }
     setError(null);
@@ -355,6 +368,9 @@ function CheckoutContent({ titleId }: { titleId: string }) {
             onSubmit={handlePlaceOrder}
             style={{ display: "flex", flexDirection: "column", gap: 16 }}
           >
+            <p role="note" style={{ margin: 0, padding: "10px 12px", borderRadius: 8, background: "var(--card-2)", color: "var(--mute)", fontSize: "0.78rem" }}>
+              Preview only. No payment is processed and no real order is sent to a seller.
+            </p>
             <div>
               <div
                 style={{
@@ -517,7 +533,7 @@ function CheckoutContent({ titleId }: { titleId: string }) {
                     marginTop: 4,
                   }}
                 >
-                  <span>Total Due</span>
+                  <span>Preview total · no charge</span>
                   <span>${effectiveTotal.toFixed(2)}</span>
                 </div>
               </div>
@@ -531,9 +547,9 @@ function CheckoutContent({ titleId }: { titleId: string }) {
               >
                 Back to Shipping
               </button>
-              <button type="submit" className="btn btn-sun">
+              <button type="submit" className="btn btn-sun" disabled={submitting}>
                 <UiIcon name="check" size={16} />
-                <span>Confirm & Place Order · ${effectiveTotal.toFixed(2)}</span>
+                <span>{submitting ? "Saving preview…" : `Save preview order · $${effectiveTotal.toFixed(2)}`}</span>
               </button>
             </div>
           </form>
@@ -559,8 +575,8 @@ function CheckoutContent({ titleId }: { titleId: string }) {
               Thank you, {confirmedOrder.shipping.fullName}!
             </h2>
             <p style={{ margin: "0 0 16px", color: "var(--mute)", fontSize: "0.9rem" }}>
-              Order <strong style={{ color: "var(--ink)" }}>{confirmedOrder.id}</strong>{" "}
-              is confirmed and inventory has been reserved.
+              Demo order <strong style={{ color: "var(--ink)" }}>{confirmedOrder.id}</strong>{" "}
+              was saved in this browser. No payment was processed and no delivery was scheduled.
             </p>
 
             <div
@@ -588,7 +604,7 @@ function CheckoutContent({ titleId }: { titleId: string }) {
               </div>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span style={{ color: "var(--mute)" }}>Total Charged</span>
-                <strong>${confirmedOrder.total.toFixed(2)}</strong>
+                <strong>${confirmedOrder.total.toFixed(2)} · not charged</strong>
               </div>
             </div>
 
@@ -628,7 +644,7 @@ export function CheckoutModal() {
       labelledBy={titleId}
       variant="modal-md"
     >
-      <CheckoutContent titleId={titleId} />
+      {checkoutOpen ? <CheckoutContent titleId={titleId} /> : null}
     </ModalDialog>
   );
 }

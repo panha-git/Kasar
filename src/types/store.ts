@@ -13,6 +13,7 @@ export type CategoryIcon =
   | "i-sneaker";
 
 export type GalleryAngle = "front" | "detail" | "scale";
+export type DataOrigin = "demo" | "real";
 
 export interface Category {
   id: string;
@@ -51,6 +52,8 @@ export interface ProductColorVariant {
 
 export interface Product {
   id: string;
+  dataOrigin: DataOrigin;
+  demoKey?: string;
   store_id: string;
   category_id: string;
   title: string;
@@ -60,6 +63,7 @@ export interface Product {
   variants: ProductColorVariant[];
   isNew?: boolean;
   archived?: boolean;
+  published: boolean;
   compareAtPrice?: number;
   winterGroup?: "womens" | "mens" | "kids" | "boots" | "accessories" | "cashmere";
   icon: CategoryIcon;
@@ -77,6 +81,8 @@ export interface Product {
   stock: number;
   /** Per-variant stock keyed by `${sizeIndex}:${colorIndex}` */
   variantStock: Record<string, number>;
+  /** Deterministic adapter IDs keyed by `${sizeIndex}:${colorIndex}` until the backend assigns UUIDs. */
+  variantIds: Record<string, string>;
   deliveryFee: number;
   freeDeliveryOver: number;
   deliveryEstimate: string;
@@ -132,6 +138,7 @@ export interface ShippingAddress {
 
 export interface Order {
   id: string;
+  dataOrigin?: DataOrigin;
   createdAt: string;
   status: OrderStatus;
   items: OrderItemSnapshot[];

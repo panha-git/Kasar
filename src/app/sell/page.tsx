@@ -20,21 +20,15 @@ const CAMBODIA_CITIES = [
 type SellerMode = "register" | "login";
 
 /**
- * Dedicated Seller Registration page (/sell).
- * Uses the exact same clean two-column split-screen layout as Buyer Login,
- * focused on verifying and registering Cambodian sellers (Full Name, Store Name,
- * National ID / Passport + ID photo upload, Phone, City, Email, Password).
+ * Seller registration preview. Secure account and identity services are not connected.
  */
 export default function SellerRegisterPage() {
-  const { user, setUserProfile } = useStore();
+  const { user } = useStore();
   const router = useRouter();
 
   const [mode, setMode] = useState<SellerMode>("register");
   const [fullName, setFullName] = useState("");
   const [storeName, setStoreName] = useState("");
-  const [idType, setIdType] = useState<"national_id" | "passport">("national_id");
-  const [idNumber, setIdNumber] = useState("");
-  const [idFileName, setIdFileName] = useState<string | null>(null);
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("Phnom Penh");
   const [email, setEmail] = useState("");
@@ -45,10 +39,8 @@ export default function SellerRegisterPage() {
   const registerReady =
     fullName.trim().length >= 2 &&
     storeName.trim().length >= 2 &&
-    idNumber.trim().length >= 6 &&
     phone.trim().length >= 7 &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) &&
-    password.length >= 6;
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
   const loginReady =
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && password.length >= 6;
@@ -56,86 +48,16 @@ export default function SellerRegisterPage() {
   const handleRegisterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-
-    if (fullName.trim().length < 2) {
-      setError("Please enter your full legal name as shown on your ID.");
+    if (fullName.trim().length < 2 || storeName.trim().length < 2 || phone.trim().length < 7 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("Enter a contact name, store name, valid phone number, and valid email address.");
       return;
     }
-    if (storeName.trim().length < 2) {
-      setError("Please enter your store or brand name.");
-      return;
-    }
-    if (idNumber.trim().length < 6) {
-      setError("Please enter a valid National ID or Passport number.");
-      return;
-    }
-    if (phone.trim().length < 7) {
-      setError("Please enter a valid Cambodia phone number.");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError("Please enter a valid email address.");
-      return;
-    }
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
-      return;
-    }
-
-    const formattedStore = storeName
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((w) => w[0].toUpperCase() + w.slice(1))
-      .join(" ");
-
-    const initials = formattedStore
-      .split(/\s+/)
-      .map((w) => w[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-
-    setUserProfile({
-      name: formattedStore,
-      email: email.trim(),
-      role: "seller",
-      avatarInitials: initials || "KS",
-      city,
-    });
-
-    router.push("/seller");
+    setError("Seller applications are not connected yet. No account, store, or verification record was created; your details were not saved.");
   };
 
   const handleSellerLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError("Please enter a valid seller email address.");
-      return;
-    }
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
-      return;
-    }
-
-    const rawName = email.split("@")[0].replace(/[._-]/g, " ") || "Kesar Seller";
-    const formattedName = rawName
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((w) => w[0].toUpperCase() + w.slice(1))
-      .join(" ");
-
-    setUserProfile({
-      name: formattedName,
-      email: email.trim(),
-      role: "seller",
-      avatarInitials: formattedName.slice(0, 2).toUpperCase() || "KS",
-      city: user.city || "Phnom Penh",
-    });
-
-    router.push("/seller");
+    setError("Seller authentication is not connected. No sign-in session was created.");
   };
 
   return (
@@ -181,7 +103,7 @@ export default function SellerRegisterPage() {
                 {user.name}
               </h1>
               <p className={styles.signedInMeta}>
-                Registered Kesar Seller · {user.city}
+                Local seller profile preview · not authenticated · {user.city}
               </p>
               <div className={styles.signedInActions}>
                 <button
@@ -204,8 +126,7 @@ export default function SellerRegisterPage() {
             <>
               <h1 className={styles.formTitle}>Register as a Kesar Seller</h1>
               <p className={styles.formSubtitle}>
-                Verify your identity with your National ID or Passport to open
-                your storefront and list products on Kesar.
+                Create a seller profile preview. Secure seller applications are not connected yet.
               </p>
 
               {error && (
@@ -218,7 +139,7 @@ export default function SellerRegisterPage() {
                 <div className={styles.twoCol}>
                   <div className={styles.fieldGroup}>
                     <label htmlFor="seller-fullname" className={styles.fieldLabel}>
-                      Full legal name
+                      Contact name
                     </label>
                     <input
                       id="seller-fullname"
@@ -230,7 +151,7 @@ export default function SellerRegisterPage() {
                         setFullName(e.target.value);
                         if (error) setError(null);
                       }}
-                      placeholder="Name on National ID"
+                      placeholder="Your name"
                     />
                   </div>
 
@@ -250,70 +171,6 @@ export default function SellerRegisterPage() {
                       placeholder="e.g. Angkor Linen"
                     />
                   </div>
-                </div>
-
-                <div className={styles.twoCol}>
-                  <div className={styles.fieldGroup}>
-                    <label htmlFor="seller-id-type" className={styles.fieldLabel}>
-                      ID document type
-                    </label>
-                    <select
-                      id="seller-id-type"
-                      className={styles.textInput}
-                      value={idType}
-                      onChange={(e) =>
-                        setIdType(e.target.value as "national_id" | "passport")
-                      }
-                    >
-                      <option value="national_id">Cambodian National ID</option>
-                      <option value="passport">Passport</option>
-                    </select>
-                  </div>
-
-                  <div className={styles.fieldGroup}>
-                    <label htmlFor="seller-id-num" className={styles.fieldLabel}>
-                      {idType === "national_id" ? "National ID number" : "Passport number"}
-                    </label>
-                    <input
-                      id="seller-id-num"
-                      type="text"
-                      className={styles.textInput}
-                      value={idNumber}
-                      onChange={(e) => {
-                        setIdNumber(e.target.value);
-                        if (error) setError(null);
-                      }}
-                      placeholder={
-                        idType === "national_id" ? "e.g. 010928374" : "e.g. N01234567"
-                      }
-                    />
-                  </div>
-                </div>
-
-                <div className={styles.fieldGroup}>
-                  <span className={styles.fieldLabel}>
-                    Upload ID photo (optional for preview)
-                  </span>
-                  <label htmlFor="seller-id-file" className={styles.idUploadBox}>
-                    <span className={idFileName ? styles.idUploadFileName : undefined}>
-                      {idFileName
-                        ? idFileName
-                        : "Front photo of your National ID or Passport"}
-                    </span>
-                    <span className={styles.idUploadAction}>
-                      {idFileName ? "Change" : "Choose file"}
-                    </span>
-                  </label>
-                  <input
-                    id="seller-id-file"
-                    type="file"
-                    accept="image/*,.pdf"
-                    className={styles.hiddenInput}
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      setIdFileName(f ? f.name : null);
-                    }}
-                  />
                 </div>
 
                 <div className={styles.twoCol}>
@@ -373,32 +230,6 @@ export default function SellerRegisterPage() {
                     />
                   </div>
 
-                  <div className={styles.fieldGroup}>
-                    <label htmlFor="seller-password" className={styles.fieldLabel}>
-                      Password
-                    </label>
-                    <div className={styles.passwordWrap}>
-                      <input
-                        id="seller-password"
-                        type={showPassword ? "text" : "password"}
-                        autoComplete="new-password"
-                        className={styles.textInput}
-                        value={password}
-                        onChange={(e) => {
-                          setPassword(e.target.value);
-                          if (error) setError(null);
-                        }}
-                        placeholder="6+ characters"
-                      />
-                      <button
-                        type="button"
-                        className={styles.pwToggle}
-                        onClick={() => setShowPassword((prev) => !prev)}
-                      >
-                        {showPassword ? "Hide" : "Show"}
-                      </button>
-                    </div>
-                  </div>
                 </div>
 
                 <button
@@ -407,15 +238,12 @@ export default function SellerRegisterPage() {
                     registerReady ? styles.continueBtnReady : ""
                   }`}
                 >
-                  Complete Seller Registration
+                  Submit interest (unavailable)
                 </button>
               </form>
 
               <p className={styles.legalNote}>
-                Preview mode — identity fields are validated locally in your browser
-                and not uploaded to a remote server. By registering, Kesar{" "}
-                <Link href="/help">Seller Guidelines</Link> and{" "}
-                <Link href="/about">Terms of Service</Link> apply.
+                No information is sent or saved by this form. Do not enter identity documents or sensitive information; secure verification is not available yet. Review the <Link href="/help">Seller Guidelines</Link> and <Link href="/about">Terms of Service</Link>.
               </p>
 
               <div className={styles.bottomPrompt}>
@@ -436,8 +264,7 @@ export default function SellerRegisterPage() {
             <>
               <h1 className={styles.formTitle}>Log in to Seller Studio</h1>
               <p className={styles.formSubtitle}>
-                Sign in with your registered seller email to manage products and
-                orders.
+                Seller sign-in is a preview only. No account or session is available.
               </p>
 
               {error && (
@@ -498,7 +325,7 @@ export default function SellerRegisterPage() {
                     loginReady ? styles.continueBtnReady : ""
                   }`}
                 >
-                  Continue to Seller Studio
+                  Sign in (unavailable)
                 </button>
               </form>
 

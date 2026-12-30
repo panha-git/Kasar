@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import {
@@ -60,6 +61,29 @@ const DEFAULT_USER: UserProfile = {
   city: "Phnom Penh",
 };
 
+const DEVELOPMENT_DEMO_MODE = process.env.NODE_ENV === "development";
+const SEEDED_PRODUCT_IDS = new Set(INITIAL_PRODUCTS.map((product) => product.id));
+
+function makeVariantIds(productId: string, sizes: Product["sizes"], colors: Product["colors"]): Record<string, string> {
+  const ids: Record<string, string> = {};
+  sizes.forEach(([size], sizeIndex) => colors.forEach(([color], colorIndex) => {
+    ids[`${sizeIndex}:${colorIndex}`] = `${productId}::${encodeURIComponent(size.trim().toLowerCase())}::${encodeURIComponent(color.trim().toLowerCase())}`;
+  }));
+  return ids;
+}
+
+function normalizeStoredProduct(product: Product): Product {
+  const legacyDemo = SEEDED_PRODUCT_IDS.has(product.id);
+  const dataOrigin = product.dataOrigin ?? (legacyDemo ? "demo" : "real");
+  return {
+    ...product,
+    dataOrigin,
+    demoKey: product.demoKey ?? (dataOrigin === "demo" && legacyDemo ? product.id : undefined),
+    published: product.published ?? true,
+    variantIds: product.variantIds ?? makeVariantIds(product.id, product.sizes, product.colors),
+  };
+}
+
 export interface CartSummary {
   itemCount: number;
   subtotal: number;
@@ -72,9 +96,11 @@ export interface CartSummary {
 }
 
 interface StoreContextValue {
+  isHydrated: boolean;
   categories: Category[];
   stores: StoreInfo[];
   products: Product[];
+  allProducts: Product[];
   filteredProducts: Product[];
   reviews: ProductReview[];
   orders: Order[];
@@ -161,6 +187,10 @@ interface StoreContextValue {
     product: Omit<
       Product,
       | "id"
+      | "dataOrigin"
+      | "demoKey"
+      | "variantIds"
+      | "published"
       | "rating"
       | "reviews"
       | "variants"
@@ -170,10 +200,13 @@ interface StoreContextValue {
       | "deliveryEstimate"
       | "returnPolicy"
       | "specs"
-    >
-  ) => Product;
-  updateProduct: (productId: string, updates: Pick<Product, "title" | "base" | "category_id" | "store_id" | "photo" | "featured">) => boolean;
+    > & { published?: boolean }
+  ) => Product | null;
+  updateProduct: (productId: string, updates: Pick<Product, "title" | "base" | "category_id" | "store_id" | "photo" | "featured" | "published" | "sku" | "desc" | "sizes" | "colors">) => boolean;
   archiveProduct: (productId: string, archived: boolean) => void;
+  setProductPublished: (productId: string, published: boolean) => void;
+  addDemoProducts: () => { inserted: number; skipped: number };
+  clearDemoProducts: () => { removed: number };
 
   // Drawers & Modals
   selectedProductId: string | null;
@@ -242,12 +275,13 @@ function applyThemeToDom(choice: ThemeChoice) {
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
+  const checkoutSubmissionLock = useRef(false);
 
-  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
+  const [products, setProducts] = useState<Product[]>(DEVELOPMENT_DEMO_MODE ? INITIAL_PRODUCTS : []);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [viewedIds, setViewedIds] = useState<string[]>([]);
-  const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
+  const [orders, setOrders] = useState<Order[]>(DEVELOPMENT_DEMO_MODE ? INITIAL_ORDERS.map((order) => ({ ...order, dataOrigin: "demo" })) : []);
   const [reviews, setReviews] = useState<ProductReview[]>(INITIAL_REVIEWS);
   const [user, setUser] = useState<UserProfile>(DEFAULT_USER);
   const [promoCode, setPromoCode] = useState<string | null>(null);
@@ -297,12 +331,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
     Promise.resolve().then(() => {
       if (cancelled) return;
-      setProducts(safeRead<Product[]>(STORAGE_KEYS.products, INITIAL_PRODUCTS));
-      setCart(safeRead<CartItem[]>(STORAGE_KEYS.cart, []));
-      setWishlist(safeRead<string[]>(STORAGE_KEYS.wishlist, []));
-      setViewedIds(safeRead<string[]>(STORAGE_KEYS.viewed, []));
-      setCompareIds(safeRead<string[]>(STORAGE_KEYS.compare, []).slice(0, 3));
-      setOrders(safeRead<Order[]>(STORAGE_KEYS.orders, INITIAL_ORDERS));
+      const storedProducts = safeRead<Product[] | null>(STORAGE_KEYS.products, null);
+      const normalizedProducts = (storedProducts ?? (DEVELOPMENT_DEMO_MODE ? INITIAL_PRODUCTS : [])).map(normalizeStoredProduct);
+      const availableProducts = DEVELOPMENT_DEMO_MODE
+        ? normalizedProducts
+        : normalizedProducts.filter((product) => product.dataOrigin === "real");
+      const availableIds = new Set(availableProducts.map((product) => product.id));
+      setProducts(availableProducts);
+      setCart(safeRead<CartItem[]>(STORAGE_KEYS.cart, []).filter((item) => availableIds.has(item.productId)));
+      setWishlist(safeRead<string[]>(STORAGE_KEYS.wishlist, []).filter((id) => availableIds.has(id)));
+      setViewedIds(safeRead<string[]>(STORAGE_KEYS.viewed, []).filter((id) => availableIds.has(id)));
+      setCompareIds(safeRead<string[]>(STORAGE_KEYS.compare, []).filter((id) => availableIds.has(id)).slice(0, 3));
+      const storedOrders = safeRead<Order[]>(STORAGE_KEYS.orders, []);
+      setOrders(DEVELOPMENT_DEMO_MODE ? storedOrders.map((order) => ({ ...order, dataOrigin: "demo" })) : []);
       setReviews(safeRead<ProductReview[]>(STORAGE_KEYS.reviews, INITIAL_REVIEWS));
       setUser(safeRead<UserProfile>(STORAGE_KEYS.user, DEFAULT_USER));
       setPromoCode(safeRead<string | null>(STORAGE_KEYS.promo, null));
@@ -356,7 +397,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [hydrated, compareIds]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || !DEVELOPMENT_DEMO_MODE) return;
     safeWrite(STORAGE_KEYS.orders, orders);
   }, [hydrated, orders]);
 
@@ -504,7 +545,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const catMap = new Map(CATEGORIES.map((c) => [c.id, c]));
 
     const list = products.filter((p) => {
-      if (p.archived) return false;
+      if (p.archived || !p.published) return false;
       if (selectedCategory && p.category_id !== selectedCategory) return false;
       if (selectedStore && p.store_id !== selectedStore) return false;
       if (onlyFeatured && !p.featured) return false;
@@ -549,7 +590,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       silent = false
     ): boolean => {
       const product = products.find((p) => p.id === productId);
-      if (!product) return false;
+      if (!product || product.archived || !product.published) return false;
 
       const safeSizeIdx = Math.min(Math.max(0, sizeIndex), product.sizes.length - 1);
       const safeColorIdx = Math.min(Math.max(0, colorIndex), product.colors.length - 1);
@@ -832,8 +873,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       paymentMethod: "card" | "kesar_pay" | "cod",
       paymentSummary: string
     ) => {
+      if (!DEVELOPMENT_DEMO_MODE) {
+        return { ok: false, error: "Checkout is unavailable until KESAR connects its order and payment services." };
+      }
+      if (checkoutSubmissionLock.current) return { ok: false, error: "An order preview is already being saved." };
+      checkoutSubmissionLock.current = true;
+      const fail = (error: string): { ok: false; error: string } => {
+        checkoutSubmissionLock.current = false;
+        return { ok: false, error };
+      };
       if (cart.length === 0) {
-        return { ok: false, error: "Your bag is empty." };
+        return fail("Your bag is empty.");
       }
 
       const productMap = new Map(products.map((p) => [p.id, p]));
@@ -842,20 +892,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
       for (const item of cart) {
         const product = productMap.get(item.productId);
-        if (!product) return { ok: false, error: "An item in your bag is no longer available. Remove it before checkout." };
+        if (!product || product.archived || !product.published) return fail("An item in your bag is no longer published. Remove it before checkout.");
         if (!Number.isSafeInteger(item.qty) || item.qty <= 0 || !product.sizes[item.sizeIndex] || !product.colors[item.colorIndex]) {
-          return { ok: false, error: "An item in your bag has an invalid quantity or variant." };
+          return fail("An item in your bag has an invalid quantity or variant.");
         }
         const avail = getVariantStock(product, item.sizeIndex, item.colorIndex);
         if (item.qty > avail) {
-          return {
-            ok: false,
-            error: `Insufficient stock for ${product.title} (${avail} left).`,
-          };
+          return fail(`Insufficient stock for ${product.title} (${avail} left).`);
         }
         const vKey = `${product.id}|${item.sizeIndex}:${item.colorIndex}`;
         const required = (variantDeductions.get(vKey) ?? 0) + item.qty;
-        if (required > avail) return { ok: false, error: `Insufficient stock for ${product.title} (${avail} left).` };
+        if (required > avail) return fail(`Insufficient stock for ${product.title} (${avail} left).`);
         variantDeductions.set(vKey, required);
 
         const sizeLabel = product.sizes[item.sizeIndex]?.[0] ?? "STD";
@@ -884,9 +931,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const finalTotal =
         Math.round((afterDiscount + finalShipping + finalTax) * 100) / 100;
 
-      const orderId = `KSR-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+      const orderId = `KSR-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
       const newOrder: Order = {
         id: orderId,
+        dataOrigin: "demo",
         createdAt: new Date().toISOString(),
         status: "confirmed",
         items: snapshots,
@@ -922,7 +970,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setOrders((prev) => [newOrder, ...prev]);
       setCart([]);
       setPromoCode(null);
-      pushToast(`Order ${orderId} confirmed!`, "ok");
+      pushToast(`Demo order ${orderId} saved locally. No payment was processed.`, "info");
+      checkoutSubmissionLock.current = false;
       return { ok: true, order: newOrder };
     },
     [cart, products, cartSummary, promoCode, pushToast]
@@ -1039,6 +1088,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const restockProduct = useCallback(
     (productId: string, amount: number) => {
+      if (!DEVELOPMENT_DEMO_MODE) {
+        pushToast("Inventory changes are unavailable until seller services are connected.", "warn");
+        return;
+      }
       const prod = products.find((p) => p.id === productId);
       if (!prod || !Number.isSafeInteger(amount) || amount <= 0 || !Object.keys(prod.variantStock).length) {
         pushToast("Choose a product with variants and a positive whole-number quantity.", "warn");
@@ -1072,6 +1125,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       input: Omit<
         Product,
         | "id"
+        | "dataOrigin"
+        | "demoKey"
+        | "variantIds"
+        | "published"
         | "rating"
         | "reviews"
         | "variants"
@@ -1081,19 +1138,37 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         | "deliveryEstimate"
         | "returnPolicy"
         | "specs"
-      >
-    ): Product => {
+      > & { published?: boolean }
+    ): Product | null => {
+      if (!DEVELOPMENT_DEMO_MODE) {
+        pushToast("Product publishing is unavailable until seller services are connected.", "warn");
+        return null;
+      }
+      if (!input.title.trim() || !input.sku.trim() || !Number.isFinite(input.base) || input.base < 0 || !input.sizes.length || !input.colors.length || products.some((product) => product.sku.toLowerCase() === input.sku.trim().toLowerCase())) {
+        pushToast("Product could not be created. Check the name, unique SKU, price, and variants.", "warn");
+        return null;
+      }
       const variantStock: Record<string, number> = {};
+      const variantKeys: string[] = [];
       for (let s = 0; s < input.sizes.length; s++) {
         for (let c = 0; c < input.colors.length; c++) {
-          variantStock[`${s}:${c}`] = Math.max(0, input.stock);
+          variantKeys.push(`${s}:${c}`);
         }
       }
+      const requestedStock = Number.isSafeInteger(input.stock) ? Math.max(0, input.stock) : 0;
+      const basePerVariant = variantKeys.length ? Math.floor(requestedStock / variantKeys.length) : 0;
+      const stockRemainder = variantKeys.length ? requestedStock % variantKeys.length : 0;
+      variantKeys.forEach((key, index) => { variantStock[key] = basePerVariant + (index < stockRemainder ? 1 : 0); });
       const totalStock = Object.values(variantStock).reduce((sum, n) => sum + n, 0);
       const primaryPhoto = input.photo || "/photos/products/furn_armchair.jpg";
+      const productId = `p_custom_${crypto.randomUUID()}`;
       const created: Product = {
         ...input,
-        id: `p_custom_${Date.now()}`,
+        id: productId,
+        dataOrigin: "real",
+        demoKey: undefined,
+        published: input.published ?? true,
+        isNew: true,
         photo: primaryPhoto,
         variants: input.colors.map(([colourName, swatchHex, softBg], idx) => ({
           colourName,
@@ -1110,6 +1185,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         reviews: 0,
         stock: totalStock,
         variantStock,
+        variantIds: makeVariantIds(productId, input.sizes, input.colors),
         deliveryFee: 6,
         freeDeliveryOver: FREE_SHIPPING_THRESHOLD,
         deliveryEstimate: "3–5 business days (tracked courier)",
@@ -1122,25 +1198,92 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         ],
       };
       setProducts((prev) => [created, ...prev]);
-      pushToast(`Published "${created.title}" to the live catalog`, "ok");
+      pushToast(`Added "${created.title}" to this browser's catalog preview`, "ok");
       return created;
     },
-    [pushToast]
+    [products, pushToast]
   );
 
-  const updateProduct = useCallback((productId: string, updates: Pick<Product, "title" | "base" | "category_id" | "store_id" | "photo" | "featured">) => {
+  const updateProduct = useCallback((productId: string, updates: Pick<Product, "title" | "base" | "category_id" | "store_id" | "photo" | "featured" | "published" | "sku" | "desc" | "sizes" | "colors">) => {
     const title = updates.title.trim();
-    if (!title || !Number.isFinite(updates.base) || updates.base < 0 || !CATEGORIES.some((category) => category.id === updates.category_id) || !STORES.some((store) => store.id === updates.store_id)) return false;
-    if (!products.some((product) => product.id === productId)) return false;
-    setProducts((prev) => prev.map((product) => product.id === productId ? { ...product, ...updates, title, photo: updates.photo.trim() || product.photo } : product));
+    const sizes: Product["sizes"] = updates.sizes.map(([label, delta]) => [label.trim(), delta] as [string, number]).filter(([label]) => label.length > 0);
+    const colors: Product["colors"] = updates.colors.map(([name, hex, bg]) => [name.trim(), hex, bg] as [string, string, string]).filter(([name]) => name.length > 0);
+    if (!title || !updates.sku.trim() || products.some((product) => product.id !== productId && product.sku.toLowerCase() === updates.sku.trim().toLowerCase()) || !Number.isFinite(updates.base) || updates.base < 0 || !sizes.length || !colors.length || !CATEGORIES.some((category) => category.id === updates.category_id) || !STORES.some((store) => store.id === updates.store_id)) return false;
+    const currentProduct = products.find((product) => product.id === productId);
+    if (!currentProduct) return false;
+    const nextCartItems = new Map<string, CartItem>();
+    let removedCartVariants = 0;
+    for (const item of cart) {
+      if (item.productId !== productId) {
+        nextCartItems.set(item.key, item);
+        continue;
+      }
+      const previousSize = currentProduct.sizes[item.sizeIndex]?.[0];
+      const previousColor = currentProduct.colors[item.colorIndex]?.[0];
+      const nextSizeIndex = sizes.findIndex(([label]) => label === previousSize);
+      const nextColorIndex = colors.findIndex(([name]) => name === previousColor);
+      if (nextSizeIndex < 0 || nextColorIndex < 0) {
+        removedCartVariants += 1;
+        continue;
+      }
+      const key = `${productId}__${sizes[nextSizeIndex][0]}__${colors[nextColorIndex][0]}`;
+      const existing = nextCartItems.get(key);
+      nextCartItems.set(key, { ...item, key, sizeIndex: nextSizeIndex, colorIndex: nextColorIndex, qty: item.qty + (existing?.qty ?? 0) });
+    }
+    setCart([...nextCartItems.values()]);
+    setProducts((prev) => prev.map((product) => {
+      if (product.id !== productId) return product;
+      const variantStock: Record<string, number> = {};
+      sizes.forEach(([sizeLabel], sizeIndex) => colors.forEach(([colorName], colorIndex) => {
+        const oldSizeIndex = product.sizes.findIndex(([label]) => label === sizeLabel);
+        const oldColorIndex = product.colors.findIndex(([name]) => name === colorName);
+        variantStock[`${sizeIndex}:${colorIndex}`] = oldSizeIndex < 0 || oldColorIndex < 0 ? 0 : (product.variantStock[`${oldSizeIndex}:${oldColorIndex}`] ?? 0);
+      }));
+      const variants = colors.map(([colourName, swatchHex, softBg], index) => {
+        const previous = product.variants.find((variant) => variant.colourName === colourName);
+        return { colourName, swatchHex, softBg, images: previous?.images ?? (index === 0 ? [updates.photo.trim() || product.photo] : []), skuCode: colourName.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 3) || "DEF" };
+      });
+      return { ...product, ...updates, title, sku: updates.sku.trim(), desc: updates.desc.trim(), photo: updates.photo.trim() || product.photo, sizes, colors, variants, variantStock, variantIds: makeVariantIds(product.id, sizes, colors), stock: Object.values(variantStock).reduce((sum, amount) => sum + amount, 0) };
+    }));
     pushToast(`Saved ${title}`, "ok");
+    if (removedCartVariants) pushToast(`${removedCartVariants} cart variant${removedCartVariants === 1 ? " was" : "s were"} removed because the option no longer exists.`, "info");
     return true;
-  }, [products, pushToast]);
+  }, [products, cart, pushToast]);
 
   const archiveProduct = useCallback((productId: string, archived: boolean) => {
     setProducts((prev) => prev.map((product) => product.id === productId ? { ...product, archived } : product));
     pushToast(archived ? "Product archived" : "Product restored", "info");
   }, [pushToast]);
+
+  const setProductPublished = useCallback((productId: string, published: boolean) => {
+    setProducts((prev) => prev.map((product) => product.id === productId ? { ...product, published } : product));
+    pushToast(published ? "Product published to the catalog" : "Product unpublished from the catalog", "info");
+  }, [pushToast]);
+
+  const addDemoProducts = useCallback(() => {
+    if (!DEVELOPMENT_DEMO_MODE) return { inserted: 0, skipped: INITIAL_PRODUCTS.length };
+    const insertedProducts = INITIAL_PRODUCTS.filter((seed) => !products.some((product) =>
+      product.id === seed.id || (product.dataOrigin === "demo" && (product.demoKey ?? product.id) === (seed.demoKey ?? seed.id))
+    ));
+    const skipped = INITIAL_PRODUCTS.length - insertedProducts.length;
+    if (insertedProducts.length) setProducts((prev) => [...prev, ...insertedProducts]);
+    return { inserted: insertedProducts.length, skipped };
+  }, [products]);
+
+  const clearDemoProducts = useCallback(() => {
+    if (!DEVELOPMENT_DEMO_MODE) return { removed: 0 };
+    const demoIds = new Set(products.filter((product) => product.dataOrigin === "demo").map((product) => product.id));
+    if (demoIds.size) {
+      setProducts((prev) => prev.filter((product) => !demoIds.has(product.id)));
+      setCart((prev) => prev.filter((item) => !demoIds.has(item.productId)));
+      setWishlist((prev) => prev.filter((id) => !demoIds.has(id)));
+      setViewedIds((prev) => prev.filter((id) => !demoIds.has(id)));
+      setCompareIds((prev) => prev.filter((id) => !demoIds.has(id)));
+      if (selectedProductId && demoIds.has(selectedProductId)) setSelectedProductId(null);
+      if (quickViewProductId && demoIds.has(quickViewProductId)) setQuickViewProductId(null);
+    }
+    return { removed: demoIds.size };
+  }, [products, selectedProductId, quickViewProductId]);
 
   const openProduct = useCallback((productId: string) => {
     setSelectedProductId(productId);
@@ -1151,9 +1294,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value: StoreContextValue = {
+    isHydrated: hydrated,
     categories: CATEGORIES,
     stores: STORES,
-    products,
+    products: products.filter((product) => !product.archived && product.published),
+    allProducts: products,
     filteredProducts,
     reviews,
     orders,
@@ -1210,6 +1355,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     addProduct,
     updateProduct,
     archiveProduct,
+    setProductPublished,
+    addDemoProducts,
+    clearDemoProducts,
     selectedProductId,
     openProduct,
     closeProduct,
