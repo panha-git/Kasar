@@ -172,6 +172,8 @@ interface StoreContextValue {
       | "specs"
     >
   ) => Product;
+  updateProduct: (productId: string, updates: Pick<Product, "title" | "base" | "category_id" | "store_id" | "photo" | "featured">) => boolean;
+  archiveProduct: (productId: string, archived: boolean) => void;
 
   // Drawers & Modals
   selectedProductId: string | null;
@@ -502,6 +504,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const catMap = new Map(CATEGORIES.map((c) => [c.id, c]));
 
     const list = products.filter((p) => {
+      if (p.archived) return false;
       if (selectedCategory && p.category_id !== selectedCategory) return false;
       if (selectedStore && p.store_id !== selectedStore) return false;
       if (onlyFeatured && !p.featured) return false;
@@ -948,7 +951,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const cancelOrder = useCallback(
     (orderId: string) => {
       const target = orders.find((o) => o.id === orderId);
-      if (!target || target.status === "cancelled" || target.status === "delivered") {
+      if (!target || (target.status !== "confirmed" && target.status !== "packed")) {
+        pushToast("Only confirmed or packed orders can be cancelled.", "warn");
         return;
       }
       setProducts((prev) =>
@@ -957,14 +961,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           if (matching.length === 0) return p;
           const nextVariantStock = { ...p.variantStock };
           for (const item of matching) {
-            const sIdx = Math.max(
-              0,
-              p.sizes.findIndex((s) => s[0] === item.sizeLabel)
-            );
-            const cIdx = Math.max(
-              0,
-              p.colors.findIndex((c) => c[0] === item.colorName)
-            );
+            const sIdx = p.sizes.findIndex((s) => s[0] === item.sizeLabel);
+            const cIdx = p.colors.findIndex((c) => c[0] === item.colorName);
+            if (sIdx < 0 || cIdx < 0) continue;
             const sc = `${sIdx}:${cIdx}`;
             nextVariantStock[sc] = (nextVariantStock[sc] ?? 0) + item.qty;
           }
@@ -1087,7 +1086,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const variantStock: Record<string, number> = {};
       for (let s = 0; s < input.sizes.length; s++) {
         for (let c = 0; c < input.colors.length; c++) {
-          variantStock[`${s}:${c}`] = Math.max(1, input.stock);
+          variantStock[`${s}:${c}`] = Math.max(0, input.stock);
         }
       }
       const totalStock = Object.values(variantStock).reduce((sum, n) => sum + n, 0);
@@ -1128,6 +1127,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     },
     [pushToast]
   );
+
+  const updateProduct = useCallback((productId: string, updates: Pick<Product, "title" | "base" | "category_id" | "store_id" | "photo" | "featured">) => {
+    const title = updates.title.trim();
+    if (!title || !Number.isFinite(updates.base) || updates.base < 0 || !CATEGORIES.some((category) => category.id === updates.category_id) || !STORES.some((store) => store.id === updates.store_id)) return false;
+    if (!products.some((product) => product.id === productId)) return false;
+    setProducts((prev) => prev.map((product) => product.id === productId ? { ...product, ...updates, title, photo: updates.photo.trim() || product.photo } : product));
+    pushToast(`Saved ${title}`, "ok");
+    return true;
+  }, [products, pushToast]);
+
+  const archiveProduct = useCallback((productId: string, archived: boolean) => {
+    setProducts((prev) => prev.map((product) => product.id === productId ? { ...product, archived } : product));
+    pushToast(archived ? "Product archived" : "Product restored", "info");
+  }, [pushToast]);
 
   const openProduct = useCallback((productId: string) => {
     setSelectedProductId(productId);
@@ -1195,6 +1208,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     addReview,
     restockProduct,
     addProduct,
+    updateProduct,
+    archiveProduct,
     selectedProductId,
     openProduct,
     closeProduct,

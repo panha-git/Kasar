@@ -59,6 +59,7 @@ export interface Product {
   /** Structured per-colour variants with real images[] per colour */
   variants: ProductColorVariant[];
   isNew?: boolean;
+  archived?: boolean;
   compareAtPrice?: number;
   winterGroup?: "womens" | "mens" | "kids" | "boots" | "accessories" | "cashmere";
   icon: CategoryIcon;
