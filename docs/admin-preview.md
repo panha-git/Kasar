@@ -5,7 +5,7 @@ Open `/admin` while running `npm run dev`. The route returns 404 in production b
 ## Working areas
 
 - Overview totals and recent activity are calculated from current orders and products. Sales bars are derived from orders in the last seven calendar days.
-- Products support search, category and availability filters, selection, pagination, create, edit, archive and restore. New prototype listings start with zero inventory.
+- Products support search, category and availability filters, selection, pagination, create, edit, archive and restore. New local preview listings start with zero inventory and are not server-backed real records.
 - Inventory restocking distributes the requested whole-number quantity across existing variants without changing the requested total.
 - Orders support search, status filtering, details, valid fulfillment progression (`confirmed → packed → shipped → delivered`) and cancellation while confirmed or packed. Cancellation restores only matching product variants.
 - Store directory is read only. Customer, seller, promotion, payment, review, report, notification and settings sections explain that server operations are not connected.

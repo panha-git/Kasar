@@ -7,13 +7,13 @@ export default function AboutPage() {
       <div className="pdp-topbar">
         <Link href="/" className="pdp-back-link">
           <UiIcon name="arrow-left" size={16} />
-          <span>Back to Kesar</span>
+          <span>Back to KASAR</span>
         </Link>
       </div>
       <article className="info-card">
-        <h1 className="page-heading">About Kesar</h1>
+        <h1 className="page-heading">About KASAR</h1>
         <p className="info-lead">
-          Kesar is an online marketplace connecting shoppers with independent Cambodian sellers across fashion, beauty, accessories, and home goods.
+          KASAR is a Cambodia-first marketplace frontend prototype. The current catalog uses sample listings; seller accounts, customer accounts, delivery, and payments are not connected.
         </p>
         <p className="info-body">
           Every listing shows clear pricing, variant availability, delivery fees, and return policies before you order. Products currently shown in this preview are clearly labeled sample listings.

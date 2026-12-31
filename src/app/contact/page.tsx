@@ -2,21 +2,18 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useStore } from "@/context/StoreContext";
 import { UiIcon } from "@/components/Icons";
 
 export default function ContactPage() {
-  const { pushToast } = useStore();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [sent, setSent] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) return;
-    setSent(true);
-    pushToast("Message received (demo preview)", "ok");
+    setNotice("Messaging is not connected. No message was sent or saved.");
   };
 
   return (
@@ -24,30 +21,18 @@ export default function ContactPage() {
       <div className="pdp-topbar">
         <Link href="/" className="pdp-back-link">
           <UiIcon name="arrow-left" size={16} />
-          <span>Back to Kesar</span>
+          <span>Back to KASAR</span>
         </Link>
       </div>
       <article className="info-card" style={{ maxWidth: 560 }}>
-        <h1 className="page-heading">Contact Kesar</h1>
+        <h1 className="page-heading">Contact KASAR</h1>
         <p className="page-sub" style={{ marginBottom: 18 }}>
-          Questions about sellers, orders, or returns? Send us a note.
+          Questions about sellers, orders, or returns? Messaging is not connected yet.
         </p>
-
-        {sent ? (
-          <div
-            style={{
-              padding: 16,
-              borderRadius: 12,
-              background: "var(--ok-bg)",
-              color: "var(--ok)",
-              fontWeight: 600,
-              fontSize: "0.9rem",
-            }}
-          >
-            Thanks, {name}! Your message has been recorded in this preview.
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} style={{ display: "grid", gap: 14 }}>
+        <p role="note" className="info-body">
+          Text entered below stays in this page only and will not be sent or saved.
+        </p>
+        <form onSubmit={handleSubmit} style={{ display: "grid", gap: 14 }}>
             <div className="field">
               <label htmlFor="ct-name">Your name</label>
               <input
@@ -83,8 +68,8 @@ export default function ContactPage() {
             <button type="submit" className="btn btn-sun">
               Send message
             </button>
-          </form>
-        )}
+            {notice && <p role="status" className="info-body">{notice}</p>}
+        </form>
       </article>
     </main>
   );

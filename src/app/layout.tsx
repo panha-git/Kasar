@@ -40,9 +40,9 @@ const libreCaslonDisplay = Libre_Caslon_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Kesar — Curated Marketplace",
+  title: "KASAR | Cambodian Marketplace Preview",
   description:
-    "Curated everyday essentials across Furniture, Travel, Tech, Sneakers, Hand Bag, and Books.",
+    "A Cambodia-first marketplace frontend preview. Listings, prices, sellers, and availability currently use local sample data.",
 };
 
 export default function RootLayout({

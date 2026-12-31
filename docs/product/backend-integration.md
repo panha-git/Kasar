@@ -15,28 +15,13 @@ This contract follows the linked KESAR Backend & Database Architecture proposal.
 | Stock operations | `inventory` and append-only `inventory_movements`; all changes go through a transaction and audit actor. |
 | Payments and shipment | `payments`, provider event records, `shipments`, and seller-scoped fulfillment state. Never trust a client “paid” flag. |
 
-## Typed service boundary
+## Typed service boundaries
 
 UI components should depend on a service contract rather than directly deciding authoritative business data. The development adapter may use StoreContext/localStorage; the future Supabase implementation must call authorized server routes or RPCs and validate on the server.
 
-```ts
-export interface CatalogService {
-  list(input: { query?: string; categoryId?: string; cursor?: string; limit: number }): Promise<{ items: Product[]; nextCursor: string | null }>;
-  get(productId: string): Promise<Product | null>;
-}
+`src/lib/commerce-service.ts` now defines typed contracts for catalog reads, authenticated sessions, product management, seller applications/store ownership, carts, orders, inventory movements, and payments. Each operation returns a discriminated `ServiceResult` with a stable error code. Product and cart inputs carry variant IDs; an adapter maps these IDs to the current view model without making browser state authoritative.
 
-export interface OrderService {
-  checkout(input: { idempotencyKey: string; cartId: string; addressId: string; paymentMethod: string }): Promise<{ order: Order; paymentNextAction?: { kind: "redirect" | "qr"; value: string } }>;
-  getOwned(orderId: string): Promise<Order | null>;
-  advanceFulfillment(input: { orderId: string; expectedStatus: OrderStatus; nextStatus: OrderStatus }): Promise<Order>;
-}
-
-export interface InventoryService {
-  adjust(input: { variantId: string; delta: number; reason: string }): Promise<{ available: number; movementId: string }>;
-}
-```
-
-These are proposed boundary shapes, not implemented backend endpoints. The UI must map typed service errors into truthful messages and never show success before a server-confirmed result.
+These are proposed boundary shapes, not implemented backend endpoints. No service adapter or endpoint is connected. The UI must map typed service errors into truthful messages and never show success before a server-confirmed result.
 
 ## Security and transaction constraints
 

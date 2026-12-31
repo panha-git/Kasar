@@ -55,10 +55,10 @@ function AppleGlyph() {
 
 /**
  * Dedicated Buyer Login / Sign up page (/signin).
- * Matches the clean two-column reference layout for shopping & buying products on Kesar.
+ * Matches the clean two-column reference layout for the KASAR account preview.
  */
 export default function BuyerLoginPage() {
-  const { user, setUserProfile } = useStore();
+  const { user, resetLocalProfile } = useStore();
   const router = useRouter();
 
   const [mode, setMode] = useState<AuthMode>("signin");
@@ -102,13 +102,7 @@ export default function BuyerLoginPage() {
   };
 
   const handleSignOut = () => {
-    setUserProfile({
-      name: "Guest",
-      email: "",
-      role: "guest",
-      avatarInitials: "G",
-      city: "Phnom Penh",
-    });
+    resetLocalProfile();
     setStep("email");
     setEmail("");
     setName("");
@@ -118,9 +112,9 @@ export default function BuyerLoginPage() {
 
   return (
     <div className={styles.shell}>
-      <aside className={styles.leftPane} aria-label="Kesar Buyer Login">
+      <aside className={styles.leftPane} aria-label="KASAR buyer account preview">
         <div className={styles.leftInner}>
-          <Link href="/" className={styles.brandLink} aria-label="Kesar home">
+          <Link href="/" className={styles.brandLink} aria-label="KASAR home">
             <KesarLogo size="md" />
           </Link>
 
@@ -134,7 +128,7 @@ export default function BuyerLoginPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/auth-side-visual.png"
-              alt="Curated everyday products on Kesar"
+              alt="Sample everyday products in the KASAR marketplace preview"
               className={styles.leftVisualImg}
             />
           </div>
@@ -144,7 +138,7 @@ export default function BuyerLoginPage() {
       <main className={styles.rightPane}>
         <Link href="/" className={styles.backLink}>
           <UiIcon name="arrow-left" size={14} />
-          <span>Back to Kesar</span>
+          <span>Back to KASAR</span>
         </Link>
 
         <div className={styles.formBox}>
@@ -198,7 +192,7 @@ export default function BuyerLoginPage() {
           ) : (
             <>
               <h1 className={styles.formTitle}>
-                {mode === "signin" ? "Log in to Kesar" : "Sign up for Kesar"}
+                {mode === "signin" ? "Log in to KASAR" : "Sign up for KASAR"}
               </h1>
               <p role="note" style={{ margin: "0 0 16px", color: "var(--mute)", fontSize: "0.82rem", lineHeight: 1.5 }}>
                 Authentication is not connected. This form will not create an account or save your details.
@@ -341,9 +335,7 @@ export default function BuyerLoginPage() {
               </div>
 
               <p className={styles.legalNote}>
-                This site is protected by reCAPTCHA Enterprise and the Kesar{" "}
-                <Link href="/help">Privacy Policy</Link> and{" "}
-                <Link href="/about">Terms of Service</Link> apply.
+                Account services are not connected. No account or verified session is created by this preview.
               </p>
 
               <div className={styles.bottomPrompt}>

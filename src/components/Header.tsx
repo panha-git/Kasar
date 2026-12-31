@@ -10,7 +10,7 @@ import { getSearchSuggestions } from "@/lib/search";
 
 /**
  * White single-row navbar above the hero:
- * Kesar logo | typo-tolerant smart search bar with live suggestions | Categories, Liked, Cart
+ * KASAR logo | typo-tolerant smart search bar with live suggestions | Categories, Liked, Cart
  */
 export function Header() {
   const {
@@ -106,7 +106,7 @@ export function Header() {
             setSearch("");
             setFocused(false);
           }}
-          aria-label="Kesar homepage"
+          aria-label="KASAR homepage"
         >
           <KesarLogo size="md" />
         </Link>

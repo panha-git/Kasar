@@ -13,7 +13,7 @@ export type CategoryIcon =
   | "i-sneaker";
 
 export type GalleryAngle = "front" | "detail" | "scale";
-export type DataOrigin = "demo" | "real";
+export type DataOrigin = "demo" | "local" | "real";
 
 export interface Category {
   id: string;
@@ -64,8 +64,6 @@ export interface Product {
   isNew?: boolean;
   archived?: boolean;
   published: boolean;
-  compareAtPrice?: number;
-  winterGroup?: "womens" | "mens" | "kids" | "boots" | "accessories" | "cashmere";
   icon: CategoryIcon;
   isBottle?: boolean;
   featured: boolean;

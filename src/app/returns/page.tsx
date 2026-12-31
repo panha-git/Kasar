@@ -7,13 +7,13 @@ export default function ReturnsPage() {
       <div className="pdp-topbar">
         <Link href="/" className="pdp-back-link">
           <UiIcon name="arrow-left" size={16} />
-          <span>Back to Kesar</span>
+          <span>Back to KASAR</span>
         </Link>
       </div>
       <article className="info-card">
         <h1 className="page-heading">Returns</h1>
         <p className="info-lead">
-          Each seller lists their return terms clearly on the product page before checkout.
+          The sample periods below are not an active return or refund policy. Confirmed seller and support workflows are not connected.
         </p>
         <dl className="specs-list" style={{ marginTop: 16 }}>
           <div>
@@ -28,7 +28,7 @@ export default function ReturnsPage() {
             <dt>Need help?</dt>
             <dd>
               <Link href="/contact" style={{ color: "var(--plum)", fontWeight: 700 }}>
-                Contact Kesar support
+                Contact KASAR support
               </Link>
             </dd>
           </div>

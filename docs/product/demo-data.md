@@ -3,11 +3,12 @@
 ## Current browser implementation
 
 - Each sample catalog seed has `dataOrigin: "demo"` and a stable `demoKey` equal to its exact catalog seed ID.
-- Legacy localStorage records are classified by exact known `INITIAL_PRODUCTS` IDs. Unknown IDs are retained as `real` and are never removed by demo cleanup.
+- Legacy localStorage records are classified by exact known demo IDs. Unknown browser-created records are retained as `local`, never treated as server records, and never removed by demo cleanup.
+- Retired winter seed IDs migrate to archived demo records, keeping any historical snapshots while removing them from public listings.
 - Add is development-only, skips existing seed IDs/keys, and does not replace a modified seed record.
 - Clear confirms the affected demo product count, removes only demo-origin products, and removes their active cart, wishlist, comparison, and recent-view references. Historical local order snapshots remain untouched.
 - Product state persists through the existing store key. A saved empty array remains empty after reload; adding demo products again is explicit.
-- Production starts with no seed products or local order records. Product lists are filtered to real-origin records; order history is not loaded from browser storage; checkout returns unavailable until a backend order/payment service exists.
+- Production does not read or write browser products, orders, reviews, promotions, or profile identity. It starts without demo products, stores, or transactions. Guest cart and non-sensitive view preferences remain local and never become authoritative prices, inventory, accounts, or orders.
 
 ## Backend implementation requirements
 

@@ -8,7 +8,7 @@ interface KesarLogoProps {
 }
 
 /**
- * Pure typographic Kesar wordmark logo:
+ * Pure typographic KASAR wordmark logo:
  * Editorial italic Playfair Display wordmark anchored by a subtle saffron dot.
  */
 export function KesarLogo({
@@ -26,7 +26,7 @@ export function KesarLogo({
         fontSize,
       }}
     >
-      Kesar<span className="kesar-wordmark-dot" aria-hidden="true">.</span>
+      KASAR<span className="kesar-wordmark-dot" aria-hidden="true">.</span>
     </span>
   );
 }

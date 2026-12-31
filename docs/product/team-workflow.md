@@ -50,6 +50,7 @@
 - **Seller:** application status, own-store access, product/variant changes, stock adjustment, order ownership, fulfillment transitions.
 - **Admin:** unauthorized access denied server-side; counts reconcile; confirmation on destructive actions; audit entry; real/demo separation; no production demo seed.
 - **Operations:** responsive breakpoints, empty/loading/error state, contrast, keyboard-only navigation, screen-reader labels, persistence/migration, build and lint.
+- **Automated checks:** run `npm test`, `npm run lint`, `npx tsc --noEmit`, and `npm run build`; record only commands that actually passed.
 
 ## Pending evidence and decisions
 

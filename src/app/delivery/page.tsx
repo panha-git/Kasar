@@ -7,13 +7,13 @@ export default function DeliveryPage() {
       <div className="pdp-topbar">
         <Link href="/" className="pdp-back-link">
           <UiIcon name="arrow-left" size={16} />
-          <span>Back to Kesar</span>
+          <span>Back to KASAR</span>
         </Link>
       </div>
       <article className="info-card">
         <h1 className="page-heading">Delivery</h1>
         <p className="info-lead">
-          Transparent delivery fees are shown on every product page before you place an order.
+          The figures below are sample values used by the local preview, not confirmed KASAR delivery terms.
         </p>
         <dl className="specs-list" style={{ marginTop: 16 }}>
           <div>
