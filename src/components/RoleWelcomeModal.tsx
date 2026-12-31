@@ -35,7 +35,7 @@ export function RoleWelcomeModal() {
     >
       <div className="role-modal-wrap">
         <div className="role-modal-top">
-          <span className="sample-tag">Marketplace mode</span>
+          <span className="sample-tag">Preview mode · not authenticated</span>
           <button
             type="button"
             className="close-btn"
@@ -51,10 +51,10 @@ export function RoleWelcomeModal() {
             <KesarLogo size="lg" />
           </div>
           <h1 id={titleId} className="role-modal-title">
-            Welcome to Kesar
+            Welcome to KASAR
           </h1>
           <p className="role-modal-sub">
-            Choose how you would like to enter the marketplace today.
+            Choose a local interface preview. This does not create an account or grant seller permissions.
           </p>
         </div>
 
@@ -68,7 +68,7 @@ export function RoleWelcomeModal() {
             </div>
             <h2 className="role-choice-name">I&apos;m a Buyer</h2>
             <p className="role-choice-desc">
-              Shop fashion, beauty, and home goods from Cambodian sellers, save liked items, and check out easily.
+              Browse the sample catalog and try guest cart and wishlist interactions in this browser.
             </p>
             <button
               type="button"
@@ -89,21 +89,21 @@ export function RoleWelcomeModal() {
             </div>
             <h2 className="role-choice-name">I&apos;m a Seller</h2>
             <p className="role-choice-desc">
-              Open your Seller Dashboard to publish new products, manage stock levels, and track customer orders.
+              Open a local seller interface preview. Publishing and fulfillment are unavailable until backend services connect.
             </p>
             <button
               type="button"
               className="btn btn-plum role-choice-btn"
               onClick={handleSelectSeller}
             >
-              Open Seller Dashboard
+              Open Seller Preview
             </button>
           </div>
         </div>
 
         <div className="role-modal-footnote-row">
           <p className="role-modal-footnote">
-            Your choice is saved in this browser. You can switch anytime.
+            No sign-in or server role is created. You can switch preview modes anytime.
           </p>
           <button
             type="button"

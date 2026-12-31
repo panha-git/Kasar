@@ -36,9 +36,6 @@ function CheckoutContent({ titleId }: { titleId: string }) {
   });
 
   const [paymentMethod, setPaymentMethod] = useState<"card" | "kesar_pay" | "cod">("card");
-  const [cardNumber, setCardNumber] = useState("4242 4242 4242 4242");
-  const [cardExpiry, setCardExpiry] = useState("08/29");
-  const [cardCvc, setCardCvc] = useState("424");
 
   const expressFee =
     shipping.deliveryMethod === "express" && promoCode !== "FREESHIP" ? 14 : 0;
@@ -73,21 +70,13 @@ function CheckoutContent({ titleId }: { titleId: string }) {
     if (submissionLock.current) return;
     submissionLock.current = true;
     setSubmitting(true);
-    let paymentSummary = "Cash on Delivery";
-    if (paymentMethod === "card") {
-      const digits = cardNumber.replace(/\D/g, "");
-      if (digits.length < 12) {
-        setError("Enter a valid card number (at least 12 digits).");
-        submissionLock.current = false;
-        setSubmitting(false);
-        return;
-      }
-      paymentSummary = `Card ending in ${digits.slice(-4)}`;
-    } else if (paymentMethod === "kesar_pay") {
-      paymentSummary = "Kesar Instant Pay";
-    }
+    const paymentSummary = paymentMethod === "card"
+      ? "Test card selection · not processed"
+      : paymentMethod === "kesar_pay"
+        ? "KASAR Pay preview · not connected"
+        : "Cash on delivery preview · no delivery scheduled";
 
-    const res = placeOrder(shipping, paymentMethod, `Preview only — ${paymentSummary}; not processed`);
+    const res = placeOrder(shipping, paymentMethod, paymentSummary);
     if (!res.ok || !res.order) {
       setError(res.error ?? "Unable to place order.");
       submissionLock.current = false;
@@ -108,7 +97,7 @@ function CheckoutContent({ titleId }: { titleId: string }) {
               ? "Checkout · 1. Shipping"
               : step === 2
                 ? "Checkout · 2. Payment & Review"
-                : "Order Confirmed"}
+                : "Order Preview Saved"}
           </h1>
           <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
             {[
@@ -385,9 +374,9 @@ function CheckoutContent({ titleId }: { titleId: string }) {
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 {(
                   [
-                    ["card", "Credit / Debit Card"],
-                    ["kesar_pay", "Kesar Instant Pay"],
-                    ["cod", "Cash on Delivery"],
+                    ["card", "Test card · no charge"],
+                    ["kesar_pay", "KASAR Pay preview · not connected"],
+                    ["cod", "Cash on delivery preview"],
                   ] as const
                 ).map(([id, label]) => (
                   <button
@@ -414,38 +403,10 @@ function CheckoutContent({ titleId }: { titleId: string }) {
                   gap: 12,
                 }}
               >
-                <div className="field">
-                  <label htmlFor="chk-card">Card Number (Demo)</label>
-                  <input
-                    id="chk-card"
-                    className="input"
-                    value={cardNumber}
-                    onChange={(e) => setCardNumber(e.target.value)}
-                    required
-                  />
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div className="field">
-                    <label htmlFor="chk-exp">Expiry</label>
-                    <input
-                      id="chk-exp"
-                      className="input"
-                      value={cardExpiry}
-                      onChange={(e) => setCardExpiry(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="chk-cvc">CVC</label>
-                    <input
-                      id="chk-cvc"
-                      className="input"
-                      value={cardCvc}
-                      onChange={(e) => setCardCvc(e.target.value)}
-                      required
-                    />
-                  </div>
-                </div>
+                <strong>Test payment control selected</strong>
+                <p style={{ margin: 0, color: "var(--mute)", fontSize: "0.82rem" }}>
+                  No card details are collected or sent. Saving this preview does not charge a payment method.
+                </p>
               </div>
             )}
 
@@ -603,7 +564,7 @@ function CheckoutContent({ titleId }: { titleId: string }) {
                 </strong>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span style={{ color: "var(--mute)" }}>Total Charged</span>
+                <span style={{ color: "var(--mute)" }}>Preview total</span>
                 <strong>${confirmedOrder.total.toFixed(2)} · not charged</strong>
               </div>
             </div>

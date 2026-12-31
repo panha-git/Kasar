@@ -44,11 +44,6 @@ function QuickViewContent({
   const totalPrice = price * clampedQty;
   const saved = isWishlisted(product.id);
   const store = stores.find((s) => s.id === product.store_id);
-  const discountPct =
-    product.compareAtPrice && product.compareAtPrice > price
-      ? Math.round(((product.compareAtPrice - price) / product.compareAtPrice) * 100)
-      : null;
-
   const handleSelectColor = (idx: number) => {
     setColorIndex(idx);
     const nextStock = getVariantStock(product, sizeIndex, idx);
@@ -120,12 +115,6 @@ function QuickViewContent({
 
           <div className="qv-price-row">
             <span className="qv-price">${price}</span>
-            {product.compareAtPrice && product.compareAtPrice > price && (
-              <span className="pdp-compare-price">${product.compareAtPrice}</span>
-            )}
-            {discountPct && (
-              <span className="pdp-discount-badge">-{discountPct}%</span>
-            )}
             <span
               className={`qv-stock-pill ${
                 stock === 0 ? "is-out" : stock <= 3 ? "is-low" : "is-in"

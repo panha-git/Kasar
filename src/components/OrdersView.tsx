@@ -26,7 +26,6 @@ function statusBadgeClass(status: OrderStatus): string {
 export function OrdersView() {
   const {
     orders,
-    setActiveTab,
     reorderOrder,
     cancelOrder,
   } = useStore();
@@ -39,33 +38,29 @@ export function OrdersView() {
             Your Orders ({orders.length})
           </h1>
           <p className="section-sub">
-            Track live dispatch progress, reorder favorites, or manage unshipped orders.
+            {process.env.NODE_ENV === "development"
+              ? "Local demo order previews. These are not customer purchases or live shipments."
+              : "Your order history will appear when KASAR connects accounts and order services."}
           </p>
         </div>
-        <button
-          type="button"
-          className="btn btn-outline btn-sm"
-          onClick={() => setActiveTab("shop")}
-        >
+        <Link href="/" className="btn btn-outline btn-sm">
           Back to Catalog
-        </button>
+        </Link>
       </div>
 
       {orders.length === 0 ? (
         <div className="surface-card" style={{ textAlign: "center", padding: "48px 20px" }}>
           <h2 style={{ margin: "0 0 8px", fontSize: "1.1rem", fontWeight: 800 }}>
-            No orders yet
+            {process.env.NODE_ENV === "development" ? "No demo order previews" : "Order history is not connected yet"}
           </h2>
           <p style={{ margin: "0 0 18px", color: "var(--mute)", fontSize: "0.9rem" }}>
-            Add items to your bag and complete checkout to track orders here in real time.
+            {process.env.NODE_ENV === "development"
+              ? "A local preview order appears here after you save a demo checkout."
+              : "Connect an authenticated account and order service to view your purchases."}
           </p>
-          <button
-            type="button"
-            className="btn btn-plum"
-            onClick={() => setActiveTab("shop")}
-          >
+          <Link href="/" className="btn btn-plum">
             Start Shopping
-          </button>
+          </Link>
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -98,6 +93,7 @@ export function OrdersView() {
                       >
                         {order.status}
                       </span>
+                      <span className="pill-badge pill-soft">Demo preview</span>
                       {order.promoCode && (
                         <span className="pill-badge pill-ok">
                           Promo: {order.promoCode}

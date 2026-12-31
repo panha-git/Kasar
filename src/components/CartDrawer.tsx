@@ -108,7 +108,7 @@ export function CartDrawer() {
               Your bag is empty
             </h2>
             <p style={{ margin: "0 0 18px", color: "var(--mute)", fontSize: "0.88rem" }}>
-              Explore curated items across 6 departments and Winter Essentials to start building your order.
+              Explore sample products across the marketplace categories to start building a local preview cart.
             </p>
             <button
               type="button"
@@ -263,7 +263,9 @@ export function CartDrawer() {
                 background: "var(--card)",
               }}
             >
-              {promoCode ? (
+              {process.env.NODE_ENV !== "development" ? (
+                <p className="info-body">Promotion codes are unavailable until marketplace services are connected.</p>
+              ) : promoCode ? (
                 <div
                   style={{
                     display: "flex",

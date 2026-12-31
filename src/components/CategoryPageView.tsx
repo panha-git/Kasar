@@ -37,7 +37,7 @@ function CategoryPageInner() {
       <main className="wrap category-page-wrap">
         <div className="empty-state-card">
           <h1>Category not found</h1>
-          <p>Choose one of the six Kesar categories to browse products.</p>
+          <p>Choose one of the six KASAR categories to browse products.</p>
           <Link
             href="/#categories"
             className="btn btn-plum"
@@ -69,7 +69,7 @@ function CategoryPageInner() {
           <img src={category.image} alt={category.name_en} />
         </div>
         <div className="category-hero-copy">
-          <div className="category-hero-eyebrow">Kesar Department</div>
+          <div className="category-hero-eyebrow">KASAR Department</div>
           <h1 className="page-heading">{category.name_en}</h1>
           <p className="category-hero-tagline">{category.tagline}</p>
         </div>

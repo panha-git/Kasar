@@ -69,25 +69,8 @@ function ProductDetailContent({
   const saved = isWishlisted(product.id);
   const compared = isCompared(product.id);
   const qualifiesFreeDelivery = lineTotal >= product.freeDeliveryOver;
-  const discountPct =
-    product.compareAtPrice && product.compareAtPrice > unitPrice
-      ? Math.round(
-          ((product.compareAtPrice - unitPrice) / product.compareAtPrice) * 100
-        )
-      : null;
-
-  const categoryHref =
-    product.category_id === "cat_winter"
-      ? "/winter-essentials"
-      : category
-        ? `/category/${category.id}`
-        : "/#categories";
-  const categoryLabel =
-    product.category_id === "cat_winter"
-      ? "Winter Essentials"
-      : category
-        ? category.name_en
-        : "Categories";
+  const categoryHref = category ? `/category/${category.id}` : "/#categories";
+  const categoryLabel = category ? category.name_en : "Categories";
 
   const relatedInCategory = useMemo(
     () =>
@@ -162,14 +145,6 @@ function ProductDetailContent({
             <h1 className="pdp-title">{product.title}</h1>
             <div className="pdp-price-row">
               <span className="pdp-price">${unitPrice}</span>
-              {product.compareAtPrice && product.compareAtPrice > unitPrice && (
-                <span className="pdp-compare-price">
-                  ${product.compareAtPrice}
-                </span>
-              )}
-              {discountPct && (
-                <span className="pdp-discount-badge">Save {discountPct}%</span>
-              )}
               <span
                 className={`pill-badge ${
                   variantStock === 0
@@ -510,7 +485,7 @@ function ProductPageBridge() {
           <h1>Product not found</h1>
           <p>This item is not in the current sample catalog.</p>
           <Link href="/" className="btn btn-sun" style={{ textDecoration: "none" }}>
-            Return to Kesar
+            Return to KASAR
           </Link>
         </div>
       </main>

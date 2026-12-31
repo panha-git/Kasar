@@ -4,8 +4,9 @@ import React, { useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useStore } from "@/context/StoreContext";
 import { ProductCard } from "@/components/ProductCard";
-import { WinterLayersBanner } from "@/components/WinterLayersBanner";
-import { NEW_ARRIVAL_IDS, SAMPLE_DATA_LABEL } from "@/data/catalog";
+import { MarketplacePromotion } from "@/components/MarketplacePromotion";
+import { SAMPLE_DATA_LABEL } from "@/data/catalog";
+import { NEW_ARRIVAL_IDS } from "@/data/demo-products";
 import { getSearchSuggestions } from "@/lib/search";
 
 const SHOP_BY_CATEGORY_CARDS = [
@@ -52,6 +53,14 @@ const SHOP_BY_CATEGORY_CARDS = [
     fallbackColor: "#1E5B63",
   },
 ] as const;
+
+const MARKETPLACE_PROMOTION = {
+  eyebrow: "Discover KASAR",
+  title: "Find your next everyday favorite.",
+  description: "Browse the sample marketplace across home, travel, tech, style, and books.",
+  actionLabel: "Browse categories",
+  href: "/#categories",
+};
 
 export function KesarApp({
   availableCategoryImages = [],
@@ -172,7 +181,7 @@ export function KesarApp({
   return (
     <main className="home-white-canvas">
       {/* Curved Cream (#F6EEDC) & Pale Green (#CFE3D8) Hero (~650px tall on desktop) */}
-      <section className="curved-hero" aria-label="Welcome to Kesar">
+      <section className="curved-hero" aria-label="Welcome to KASAR">
         {/* Smooth wide curve dividing soft cream top and pale green bottom */}
         <svg
           className="curved-hero-wave"
@@ -189,7 +198,7 @@ export function KesarApp({
         <div className="wrap curved-hero-inner">
           <div className="curved-hero-copy">
             <h1 className="curved-hero-heading">
-              Welcome to Kesar.
+              Welcome to KASAR.
               <br />
               Shop local Cambodia.
             </h1>
@@ -360,8 +369,7 @@ export function KesarApp({
         </div>
       </section>
 
-      {/* 3. Winter layers promotional banner directly below New arrivals */}
-      <WinterLayersBanner />
+      <MarketplacePromotion content={MARKETPLACE_PROMOTION} />
     </main>
   );
 }

@@ -7,12 +7,12 @@ export default function HelpPage() {
       <div className="pdp-topbar">
         <Link href="/" className="pdp-back-link">
           <UiIcon name="arrow-left" size={16} />
-          <span>Back to Kesar</span>
+          <span>Back to KASAR</span>
         </Link>
       </div>
       <article className="info-card">
         <h1 className="page-heading">Help Centre</h1>
-        <p className="info-lead">Answers to common shopping questions on Kesar.</p>
+        <p className="info-lead">Answers to common shopping questions on KASAR.</p>
         <div style={{ display: "grid", gap: 12, marginTop: 16 }}>
           <details className="details-disclosure">
             <summary>How do I choose a colour or size?</summary>

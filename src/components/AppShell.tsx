@@ -21,6 +21,7 @@ const FOOTER_LINKS = [
   { href: "/delivery", label: "Delivery" },
   { href: "/returns", label: "Returns" },
   { href: "/contact", label: "Contact" },
+  { href: "/orders", label: "Orders" },
   { href: "/signin", label: "Sign in" },
   { href: "/seller", label: "Seller Studio" },
 ];
@@ -53,7 +54,7 @@ function AppFrame({ children }: { children: React.ReactNode }) {
       <footer className="site-footer">
         <div className="wrap footer-clean">
           <div className="footer-brand-col">
-            <Link href="/" className="brand-btn" aria-label="Kesar home">
+            <Link href="/" className="brand-btn" aria-label="KASAR home">
               <KesarLogo size="sm" />
             </Link>
             <p className="footer-sample-note">{SAMPLE_DATA_LABEL}</p>

@@ -63,9 +63,9 @@ export default function SellerRegisterPage() {
   return (
     <div className={styles.shell}>
       {/* Left #F5F5F7 Brand Column — Identical visual structure to Buyer Login */}
-      <aside className={styles.leftPane} aria-label="Register as a Kesar Seller">
+      <aside className={styles.leftPane} aria-label="Seller preview for KASAR">
         <div className={styles.leftInner}>
-          <Link href="/" className={styles.brandLink} aria-label="Kesar home">
+          <Link href="/" className={styles.brandLink} aria-label="KASAR home">
             <KesarLogo size="md" />
           </Link>
 
@@ -79,7 +79,7 @@ export default function SellerRegisterPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/auth-side-visual.png"
-              alt="Start selling products on Kesar"
+              alt="Seller workspace preview for KASAR"
               className={styles.leftVisualImg}
             />
           </div>
@@ -90,7 +90,7 @@ export default function SellerRegisterPage() {
       <main className={styles.rightPane}>
         <Link href="/" className={styles.backLink}>
           <UiIcon name="arrow-left" size={14} />
-          <span>Back to Kesar</span>
+          <span>Back to KASAR</span>
         </Link>
 
         <div className={styles.formBoxWide}>
@@ -124,7 +124,7 @@ export default function SellerRegisterPage() {
             </div>
           ) : mode === "register" ? (
             <>
-              <h1 className={styles.formTitle}>Register as a Kesar Seller</h1>
+              <h1 className={styles.formTitle}>Seller application preview · KASAR</h1>
               <p className={styles.formSubtitle}>
                 Create a seller profile preview. Secure seller applications are not connected yet.
               </p>

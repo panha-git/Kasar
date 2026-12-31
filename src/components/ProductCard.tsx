@@ -11,7 +11,7 @@ import {
 import type { Product } from "@/types/store";
 
 /**
- * Interactive Kesar product card:
+ * Interactive KASAR product card:
  * - Uses the shared ProductVariantGallery (never fakes colours with CSS filters/overlays).
  * - Clicking a colour swatch switches to that colour's real photo (or honest "Photo coming soon").
  * - Selected colour carries cleanly to the Product Page and Quick View.
