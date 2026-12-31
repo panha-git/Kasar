@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KESAR — Cambodian Marketplace
 
-## Getting Started
+KESAR is a Cambodia-first digital marketplace project intended to help buyers discover local products and merchants manage listings, inventory and orders.
 
-First, run the development server:
+**Status: development prototype.** The current application uses browser-local state and simulated commerce flows. The deployed preview is not a production marketplace: do not enter real customer information, accept payments or promise fulfillment. Real authentication, shared database, secure APIs and operational approvals are still required.
+
+- [Website preview](https://kasar-three.vercel.app)
+- [Product documentation](docs/product/README.md)
+- [Contributor guide](CONTRIBUTING.md)
+- [GitHub invitations](https://github.com/panha-git/Kasar/invitations) (only for invited collaborators)
+
+## Quick start
+
+Use Git, Node.js 22 LTS (proposed development baseline), and npm. The repository contains a package-lock.json; install from the lockfile.
 
 ```bash
+git clone https://github.com/panha-git/Kasar.git
+cd Kasar
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The current prototype uses synthetic development data; never import private customer or seller information.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Development checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+npm run start
+```
 
-## Learn More
+Run the start command after a successful build to inspect the production build locally. Admin routes intentionally return not found outside development until proper authorization exists. Do not remove that protection.
 
-To learn more about Next.js, take a look at the following resources:
+## Architecture
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Layer | Current / proposed |
+| --- | --- |
+| App | Next.js App Router, React, TypeScript |
+| Styling | Tailwind CSS and CSS modules |
+| Data | Current client-side StoreContext and demo catalog |
+| Backend | Proposed Supabase Auth, PostgreSQL, Storage and authorized server routes; not connected by this README |
+| Hosting | Vercel preview; separate staging and production planned |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```text
+src/app/          Pages and layouts
+src/components/   Marketplace and admin UI
+src/context/      Prototype state
+src/data/         Demo catalog data
+src/lib/          Shared helpers and service contracts
+src/types/        Shared domain types
+docs/product/     Product brief, MVP, interviews and backend contract
+```
 
-## Deploy on Vercel
+## Contributing
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Use short-lived branches, small pull requests, one linked task and peer review. Never commit secrets, personal records or production exports. See CONTRIBUTING.md for review and quality expectations. The main branch remains the deployment source; actual branch-protection settings require owner verification.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project milestones
+
+1. Validate customer and seller problems and agree on the smallest MVP.
+2. Confirm data model, basic user flows and staging setup.
+3. Implement secure identity, catalog, inventory and order workflows.
+4. Test permissions, failure cases, mobile usability and deployment recovery.
+5. Run an approved closed pilot before any commercial launch.
+
+See the [product docs](docs/product/README.md) for detailed plans. They are proposals, not verified launch results.
+
+## License and security
+
+A public repository does not automatically grant reuse rights. The owner/team must decide the license and ownership terms before promising reuse rights. Report security concerns privately to the repository owner; do not post credentials, private data or exploit details in public issues.
