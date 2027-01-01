@@ -36,3 +36,7 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## KASAR design handoff
+
+Before changing customer, seller, or admin UI, read [docs/design-reference/README.md](docs/design-reference/README.md). Use approved exports and verified tokens in that folder if Figma MCP is unavailable. If exports are missing, preserve existing components and tokens, document assumptions, and continue unrelated unblocked work. Do not claim visual parity without comparing against approved references. Never silently migrate currency or fabricate real customer or payment data.
